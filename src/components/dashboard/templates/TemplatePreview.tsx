@@ -2723,14 +2723,6 @@ function docCode(doc: DocItem): string {
  return "DOC";
 }
 
-// Which docs get the "REQ" badge — the engagement report, Balance Sheet, and Income Statement are
-// always required; everything else (Cash Flows, Notes, Schedules, Cover, TOC) is optional. Same
-// derivation approach as docCode, so it applies uniformly across every entity type/jurisdiction.
-function docRequired(doc: DocItem): boolean {
- const key = doc.componentKey;
- return key === "compilation" || /balance/.test(key) || /income/.test(key);
-}
-
 interface DocNavItemProps {
  doc: DocItem;
  isActive: boolean;
@@ -2765,13 +2757,12 @@ const DocNavItem = ({
 }: DocNavItemProps) => {
  const dragRef = useRef<HTMLDivElement>(null);
  const inputRef = useRef<HTMLInputElement>(null);
- const required = docRequired(doc);
 
  return (
  <div
  onMouseEnter={onMouseEnter}
  onMouseLeave={onMouseLeave}
- className={`group flex items-center gap-2 pl-1 pr-3 py-2.5 transition-all duration-150 cursor-pointer select-none ${
+ className={`group flex items-start gap-2 pl-1 pr-3 py-2.5 transition-all duration-150 cursor-pointer select-none ${
  doc.hidden ? "opacity-40" : ""
  } ${
  isActive
@@ -2783,7 +2774,7 @@ const DocNavItem = ({
  {/* Drag handle */}
  <div
  ref={dragRef}
- className={`shrink-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${
+ className={`shrink-0 self-center cursor-grab active:cursor-grabbing transition-opacity duration-150 ${
  isHovered && !doc.hidden ? "opacity-60" : "opacity-0"
  }`}
  >
@@ -2791,9 +2782,10 @@ const DocNavItem = ({
  </div>
 
  {/* Code badge — a rounded pill (CVR/TOC/BS/IS/...), not a sequential number, matching
- production's own Financial Statements Docs list. */}
+ production's own Financial Statements Docs list. Aligned to the top of the label so it
+ lines up consistently whether the label wraps to one line or two. */}
  <span
- className="shrink-0 flex items-center justify-center rounded-full text-[11px] font-bold bg-muted text-muted-foreground px-2.5"
+ className="shrink-0 flex items-center justify-center rounded-full text-[11px] font-bold bg-muted text-muted-foreground px-2.5 mt-0.5"
  style={{ height: 24 }}
  >
  {docCode(doc)}
@@ -2835,7 +2827,7 @@ const DocNavItem = ({
  <Tooltip>
  <TooltipTrigger asChild>
  <span
- className="flex-1 leading-snug transition-colors text-foreground font-bold"
+ className="flex-1 leading-snug transition-colors text-foreground font-medium"
  style={{
  fontSize: 15,
  textDecoration: doc.hidden ? "line-through" : undefined,
@@ -2850,12 +2842,6 @@ const DocNavItem = ({
  </TooltipContent>
  </Tooltip>
  </TooltipProvider>
- )}
-
- {/* REQ badge — required statements only (engagement report, Balance Sheet, Income
- Statement); same Badge component/tokens used everywhere else in the design system. */}
- {!isEditing && required && !doc.hidden && (
- <Badge variant="default" className="shrink-0 px-2 py-0 text-[10px]">REQ</Badge>
  )}
 
  {/* Action buttons on hover */}
