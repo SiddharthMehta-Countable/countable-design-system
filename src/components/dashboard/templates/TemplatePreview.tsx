@@ -2782,11 +2782,12 @@ const DocNavItem = ({
  </div>
 
  {/* Code badge — a rounded pill (CVR/TOC/BS/IS/...), not a sequential number, matching
- production's own Financial Statements Docs list. Aligned to the top of the label so it
+ production's own Financial Statements Docs list. Fixed width (codes run 2-3 letters)
+ so every label starts at the same x position down the list, and top-aligned so it
  lines up consistently whether the label wraps to one line or two. */}
  <span
- className="shrink-0 flex items-center justify-center rounded-full text-[11px] font-bold bg-muted text-muted-foreground px-2.5 mt-0.5"
- style={{ height: 24 }}
+ className="shrink-0 flex items-center justify-center rounded-full text-[11px] font-bold bg-muted text-muted-foreground mt-0.5"
+ style={{ height: 24, width: 40 }}
  >
  {docCode(doc)}
  </span>
