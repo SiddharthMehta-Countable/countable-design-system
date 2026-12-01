@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import CopyToMyTemplatesModal from "./CopyToMyTemplatesModal";
 import TemplateEditableWrapper from "./TemplateEditableWrapper";
-import { Plus, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, GripVertical, Pencil, Check, X, Copy, Trash2, ArrowLeft, Save, SlidersHorizontal, FileText, AlignLeft, Info, Upload, BadgeCheck, History, RotateCcw, User, Columns3, Settings2, Users, LayoutGrid, ListChecks, Table2, Minus } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, ChevronDown, Eye, EyeOff, GripVertical, Pencil, Check, X, Copy, Trash2, ArrowLeft, Save, SlidersHorizontal, FileText, AlignLeft, Info, Upload, BadgeCheck, History, RotateCcw, User, Columns3, Settings2, Users, LayoutGrid, ListChecks, Table2, Minus, PanelLeft, PanelRight } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -2304,12 +2304,12 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  </span>
  </div>
 
- <div className="flex-1 overflow-y-auto px-2.5 py-1.5">
+ <div className="flex-1 overflow-y-auto px-3 py-1.5">
  <Reorder.Group
  axis="y"
  values={docs}
  onReorder={setDocs}
- className="flex flex-col gap-1"
+ className="flex flex-col"
  >
  {docs.map((doc) => (
  <Reorder.Item
@@ -2343,7 +2343,33 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  </AnimatePresence>
 
  {/* Right Preview Area */}
- <div className="flex-1 overflow-auto min-w-0 template-no-watermark">
+ <div className="flex-1 flex flex-col overflow-hidden min-w-0 template-no-watermark">
+ {/* Shared chrome above every statement's own content — applies uniformly across all 36
+ entity type/engagement type/jurisdiction templates, not just this one. */}
+ <div className="flex items-center justify-between px-6 pt-4 pb-1 shrink-0">
+ <button
+ type="button"
+ onClick={() => setNavCollapsed(v => !v)}
+ className="p-1.5 rounded-md hover:bg-accent transition-colors"
+ title={navCollapsed ? "Open navigator" : "Close navigator"}
+ >
+ <PanelLeft size={16} className="text-muted-foreground" />
+ </button>
+ <p className="text-xs italic text-muted-foreground">*Amounts for representation purposes only</p>
+ {isEditMode ? (
+ <button
+ type="button"
+ onClick={() => setLayoutSettingsOpen(v => !v)}
+ className="p-1.5 rounded-md hover:bg-accent transition-colors"
+ title={layoutSettingsOpen ? "Close layout settings" : "Open layout settings"}
+ >
+ <PanelRight size={16} className="text-muted-foreground" />
+ </button>
+ ) : (
+ <div style={{ width: 30 }} />
+ )}
+ </div>
+ <div className="flex-1 overflow-auto">
  {activeDocItem ? (
  <DocumentPreviewContent
  componentKey={activeDocItem.componentKey}
@@ -2358,6 +2384,7 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  <p className="text-muted-foreground text-sm">Select a visible document</p>
  </div>
  )}
+ </div>
  </div>
 
  {/* Inline RHS Layout Settings in edit mode */}
@@ -2680,6 +2707,31 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
 };
 
 /* Individual doc nav item with drag handle + hide/unhide + inline edit */
+// Short code shown in the nav list's badge — derived from componentKey so every one of the 36
+// entity/engagement/jurisdiction doc arrays gets it automatically, without hand-editing each one.
+// Matches the production reference (CVR/TOC/COM/BS/IS/SCF/NFS/SCH).
+function docCode(doc: DocItem): string {
+ const key = doc.componentKey;
+ if (key === "cover") return "CVR";
+ if (key === "toc") return "TOC";
+ if (key === "placeholder") return "SCH";
+ if (key === "compilation") return /review/i.test(doc.label) ? "REV" : "COM";
+ if (/balance/.test(key)) return "BS";
+ if (/income/.test(key)) return "IS";
+ if (/cashflows/.test(key)) return "SCF";
+ if (/notes/.test(key)) return "NFS";
+ if (/equity|retained|capital|distributions|corpus/.test(key)) return "SOE";
+ return "DOC";
+}
+
+// Which docs get the "REQ" badge — the engagement report, Balance Sheet, and Income Statement are
+// always required; everything else (Cash Flows, Notes, Schedules, Cover, TOC) is optional. Same
+// derivation approach as docCode, so it applies uniformly across every entity type/jurisdiction.
+function docRequired(doc: DocItem): boolean {
+ const key = doc.componentKey;
+ return key === "compilation" || /balance/.test(key) || /income/.test(key);
+}
+
 interface DocNavItemProps {
  doc: DocItem;
  isActive: boolean;
@@ -2714,17 +2766,18 @@ const DocNavItem = ({
 }: DocNavItemProps) => {
  const dragRef = useRef<HTMLDivElement>(null);
  const inputRef = useRef<HTMLInputElement>(null);
+ const required = docRequired(doc);
 
  return (
  <div
  onMouseEnter={onMouseEnter}
  onMouseLeave={onMouseLeave}
- className={`group flex items-center gap-1.5 pl-1 pr-2 py-2 rounded-lg transition-all duration-150 cursor-pointer select-none ${
- doc.hidden
- ? "opacity-40"
- : isActive
- ? "bg-primary/6 border border-primary/20"
- : "border border-transparent hover:bg-accent/60"
+ className={`group flex items-center gap-2 pl-1 pr-3 py-2.5 transition-all duration-150 cursor-pointer select-none ${
+ doc.hidden ? "opacity-40" : ""
+ } ${
+ isActive
+ ? "my-1 rounded-xl border-2 border-primary bg-background"
+ : "border-b border-border/60 last:border-b-0 hover:bg-accent/60"
  }`}
  onClick={() => { if (!isEditing) onSelect(); }}
  >
@@ -2738,16 +2791,13 @@ const DocNavItem = ({
  <GripVertical size={14} className="text-muted-foreground" />
  </div>
 
- {/* Number badge */}
+ {/* Code badge — a rounded pill (CVR/TOC/BS/IS/...), not a sequential number, matching
+ production's own Financial Statements Docs list. */}
  <span
- className={`shrink-0 flex items-center justify-center rounded-md text-[11px] font-bold transition-colors ${
- isActive && !doc.hidden
- ? "bg-primary/12 text-primary"
- : "bg-muted/80 text-muted-foreground"
- }`}
- style={{ width: 26, height: 26 }}
+ className="shrink-0 flex items-center justify-center rounded-full text-[11px] font-bold bg-muted text-muted-foreground px-2.5"
+ style={{ height: 24 }}
  >
- {doc.id}
+ {docCode(doc)}
  </span>
 
  {/* Label or edit input */}
@@ -2786,12 +2836,11 @@ const DocNavItem = ({
  <Tooltip>
  <TooltipTrigger asChild>
  <span
- className="flex-1 leading-snug truncate transition-colors text-foreground"
+ className="flex-1 leading-snug transition-colors text-foreground font-bold"
  style={{
  fontSize: 15,
  textDecoration: doc.hidden ? "line-through" : undefined,
  opacity: doc.disabled ? 0.5 : 1,
- fontWeight: isActive && !doc.hidden ? 500 : 400,
  }}
  >
  {doc.label}
@@ -2802,6 +2851,12 @@ const DocNavItem = ({
  </TooltipContent>
  </Tooltip>
  </TooltipProvider>
+ )}
+
+ {/* REQ badge — required statements only (engagement report, Balance Sheet, Income
+ Statement); same Badge component/tokens used everywhere else in the design system. */}
+ {!isEditing && required && !doc.hidden && (
+ <Badge variant="default" className="shrink-0 px-2 py-0 text-[10px]">REQ</Badge>
  )}
 
  {/* Action buttons on hover */}
