@@ -2204,13 +2204,12 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  animate={{ width: 56, opacity: 1 }}
  exit={{ width: 0, opacity: 0 }}
  transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
- className="shrink-0 flex flex-col overflow-hidden"
+ className="shrink-0 flex flex-col overflow-hidden my-4 ml-4 mr-3"
  style={{
- borderTopRightRadius: 16,
- borderBottomRightRadius: 16,
+ borderRadius: 16,
  background: "linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.3) 100%)",
- borderRight: "1px solid hsl(var(--border))",
- boxShadow: "2px 0 12px hsl(var(--foreground) / 0.04)",
+ border: "1px solid hsl(var(--border))",
+ boxShadow: "0 4px 16px hsl(var(--foreground) / 0.08)",
  }}
  >
  <div className="flex items-center justify-center pt-4 pb-3">
@@ -2263,13 +2262,12 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  animate={{ width: 290, opacity: 1 }}
  exit={{ width: 0, opacity: 0 }}
  transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
- className="shrink-0 flex flex-col overflow-hidden"
+ className="shrink-0 flex flex-col overflow-hidden my-4 ml-4 mr-3"
  style={{
- borderTopRightRadius: 16,
- borderBottomRightRadius: 16,
+ borderRadius: 16,
  background: "linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.15) 100%)",
- borderRight: "1px solid hsl(var(--border))",
- boxShadow: "2px 0 16px hsl(var(--foreground) / 0.05)",
+ border: "1px solid hsl(var(--border))",
+ boxShadow: "0 4px 20px hsl(var(--foreground) / 0.08)",
  }}
  >
  {/* Header */}
@@ -2278,6 +2276,7 @@ const TemplatePreview = ({ selectedTemplate, isMyTemplates = false, onCollapseSi
  style={{
  borderBottom: "1px solid hsl(var(--border) / 0.5)",
  background: "linear-gradient(135deg, hsl(var(--primary) / 0.04) 0%, transparent 100%)",
+ borderTopLeftRadius: 16,
  borderTopRightRadius: 16,
  }}
  >
