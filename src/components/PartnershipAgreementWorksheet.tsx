@@ -294,12 +294,12 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  <Checkbox checked={!!p.signingAuthority} onCheckedChange={v => updateParticipant(p.id, { signingAuthority: !!v })} />
  </td>
  <td className="py-1.5 pr-3">
- <Input type="number" value={py} onChange={e => updateParticipant(p.id, { priorYearOwnershipValue: Number(e.target.value) || 0 })} className="h-8 w-20 text-xs text-right ml-auto" />
+ <Input type="number" step="any" value={py} onChange={e => updateParticipant(p.id, { priorYearOwnershipValue: Number(e.target.value) || 0 })} className="h-8 w-20 text-xs text-right ml-auto" />
  </td>
  <td className="py-1.5 pr-3">
- <Input type="number" value={p.ownershipValue} onChange={e => updateParticipant(p.id, { ownershipValue: Number(e.target.value) || 0 })} className="h-8 w-20 text-xs text-right ml-auto" data-tour={`pw-alloc-${p.id}`} />
+ <Input type="number" step="any" value={p.ownershipValue} onChange={e => updateParticipant(p.id, { ownershipValue: Number(e.target.value) || 0 })} className="h-8 w-20 text-xs text-right ml-auto" data-tour={`pw-alloc-${p.id}`} />
  </td>
- <td className="py-1.5 pr-3 text-right">{change === 0 ? "No change" : `${change > 0 ? "+" : ""}${change.toFixed(1)}`}</td>
+ <td className="py-1.5 pr-3 text-right">{change === 0 ? "No change" : `${change > 0 ? "+" : ""}${change.toFixed(4)}`}</td>
  <td className="py-1.5 pr-3" data-tour={`pw-history-${p.id}`}>
  <div className="flex flex-col gap-1">
  <CapitalHistoryBadge p={p} />
@@ -327,25 +327,25 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  })}
  {showClassSplit && (
  <>
- <tr className="font-medium"><td colSpan={4}>{labels.classGeneral} ({generalRows.length})</td><td /><td className="text-right">{sumField(generalRows, r => r.participant.ownershipValue)}</td><td /><td /><td /></tr>
- <tr className="font-medium"><td colSpan={4}>{labels.classLimited} ({limitedRows.length})</td><td /><td className="text-right">{sumField(limitedRows, r => r.participant.ownershipValue)}</td><td /><td /><td /></tr>
+ <tr className="font-medium"><td colSpan={4}>{labels.classGeneral} ({generalRows.length})</td><td /><td className="text-right">{sumField(generalRows, r => r.participant.ownershipValue).toFixed(4)}</td><td /><td /><td /></tr>
+ <tr className="font-medium"><td colSpan={4}>{labels.classLimited} ({limitedRows.length})</td><td /><td className="text-right">{sumField(limitedRows, r => r.participant.ownershipValue).toFixed(4)}</td><td /><td /><td /></tr>
  </>
  )}
  <tr className="font-semibold border-t-2 border-border">
  <td colSpan={showClassSplit ? 5 : 4}>Total</td>
- <td className="text-right">{pctTotal.toFixed(2)}</td>
+ <td className="text-right">{pctTotal.toFixed(4)}</td>
  <td className="text-right">
  {pctOK ? (
  <span className="inline-flex items-center gap-1 text-emerald-600"><Check className="h-3.5 w-3.5" />100%</span>
  ) : (
- <span className="text-destructive">{pctTotal.toFixed(2)}%</span>
+ <span className="text-destructive">{pctTotal.toFixed(4)}%</span>
  )}
  </td>
  </tr>
  </tbody>
  </table>
  </div>
- {!pctOK && <p className="text-xs text-destructive">Allocation percentages must total exactly 100% (currently {pctTotal.toFixed(2)}%).</p>}
+ {!pctOK && <p className="text-xs text-destructive">Allocation percentages must total exactly 100% (currently {pctTotal.toFixed(4)}%).</p>}
  </StyledCard>
 
  {/* 3. Capital roll-forward */}

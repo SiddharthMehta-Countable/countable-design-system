@@ -99,8 +99,8 @@ function buildCapitalStatementDoc(entities: PublicCapitalEntity[], totals: Capit
  ]);
  body.push([
  "Net income (loss) %",
- ...visibleEntities.map(e => `${e.niPct.toFixed(2)}%`),
- `${totals.niPct.toFixed(2)}%`,
+ ...visibleEntities.map(e => `${e.niPct.toFixed(4)}%`),
+ `${totals.niPct.toFixed(4)}%`,
  ]);
  const totalRowIndex = body.length - 2;
 

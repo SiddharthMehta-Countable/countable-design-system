@@ -884,8 +884,8 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  </tr>
  <tr>
  <td>Net income (loss) %</td>
- {ents.map(e => <td key={e.name} className="wb-num">{e.niPct.toFixed(2)}%</td>)}
- <td className="wb-num">{data.totals.niPct.toFixed(2)}%</td>
+ {ents.map(e => <td key={e.name} className="wb-num">{e.niPct.toFixed(4)}%</td>)}
+ <td className="wb-num">{data.totals.niPct.toFixed(4)}%</td>
  </tr>
  </tbody>
  </table>
@@ -908,7 +908,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <tr key={c.key}>
  <td>{c.label}</td>
  <td className="wb-num">{c.count}</td>
- <td className="wb-num">{c.pctTotal.toFixed(2)}%</td>
+ <td className="wb-num">{c.pctTotal.toFixed(4)}%</td>
  <td className="wb-num">{formatAmt(c.opening)}</td>
  <td className="wb-num">{formatAmt(-c.drawings)}</td>
  <td className="wb-num">{formatAmt(c.ni)}</td>
@@ -918,7 +918,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <tr className="wb-total-row">
  <td>Total</td>
  <td className="wb-num">{data.rows.length}</td>
- <td className="wb-num">{data.pctTotal.toFixed(2)}%</td>
+ <td className="wb-num">{data.pctTotal.toFixed(4)}%</td>
  <td className="wb-num">{formatAmt(data.totals.opening)}</td>
  <td className="wb-num">{formatAmt(-data.totals.drawings)}</td>
  <td className="wb-num">{formatAmt(data.totals.ni)}</td>
@@ -948,7 +948,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(-e.drawings)}</td>
  <td className="wb-num">{formatAmt(e.ni)}</td>
  <td className="wb-num">{formatAmt(e.closing)}</td>
- <td className="wb-num">{e.niPct.toFixed(2)}%</td>
+ <td className="wb-num">{e.niPct.toFixed(4)}%</td>
  </tr>
  ))}
  <tr className="wb-total-row">
@@ -958,7 +958,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(-data.totals.drawings)}</td>
  <td className="wb-num">{formatAmt(data.totals.ni)}</td>
  <td className="wb-num">{formatAmt(data.totals.closing)}</td>
- <td className="wb-num">{data.totals.niPct.toFixed(2)}%</td>
+ <td className="wb-num">{data.totals.niPct.toFixed(4)}%</td>
  </tr>
  </tbody>
  </table>
@@ -1120,8 +1120,8 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  </tr>
  <tr>
  <td>Net income (loss) %</td>
- {ents.map(e => <td key={e.name} className="wb-num wb-amt-cy">{e.niPct.toFixed(2)}%</td>)}
- <td className="wb-num wb-amt-cy">{data.totals.niPct.toFixed(2)}%</td>
+ {ents.map(e => <td key={e.name} className="wb-num wb-amt-cy">{e.niPct.toFixed(4)}%</td>)}
+ <td className="wb-num wb-amt-cy">{data.totals.niPct.toFixed(4)}%</td>
  </tr>
  {data.rows.length > 0 && showVarianceCy && (
  <tr>
@@ -1147,8 +1147,8 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  </tr>
  <tr>
  <td>Net income (loss) %</td>
- {entsPy.map(e => <td key={e.name} className="wb-num wb-amt-py">{e.wasPresent ? `${e.niPct.toFixed(2)}%` : "—"}</td>)}
- <td className="wb-num wb-amt-py">{data.totalsPy.niPct.toFixed(2)}%</td>
+ {entsPy.map(e => <td key={e.name} className="wb-num wb-amt-py">{e.wasPresent ? `${e.niPct.toFixed(4)}%` : "—"}</td>)}
+ <td className="wb-num wb-amt-py">{data.totalsPy.niPct.toFixed(4)}%</td>
  </tr>
  {showVariancePy && (
  <tr>
@@ -1191,7 +1191,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <td className="wb-num wb-amt-cy">{formatAmt(-e.drawings)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(e.ni)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(e.closing)}</td>
- <td className="wb-num wb-amt-cy">{e.niPct.toFixed(2)}%</td>
+ <td className="wb-num wb-amt-cy">{e.niPct.toFixed(4)}%</td>
  </tr>
  ))}
  <tr className="wb-preview-total-row">
@@ -1201,7 +1201,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <td className="wb-num wb-amt-cy">{formatAmt(-data.totals.drawings)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(data.totals.ni)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(data.totals.closing)}</td>
- <td className="wb-num wb-amt-cy">{data.totals.niPct.toFixed(2)}%</td>
+ <td className="wb-num wb-amt-cy">{data.totals.niPct.toFixed(4)}%</td>
  </tr>
  {data.rows.length > 0 && showVarianceCy && (
  <tr>
@@ -1224,7 +1224,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <td className="wb-num wb-amt-py">{formatAmt(-e.drawings)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(e.ni)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(e.closing)}</td>
- <td className="wb-num wb-amt-py">{e.niPct.toFixed(2)}%</td>
+ <td className="wb-num wb-amt-py">{e.niPct.toFixed(4)}%</td>
  </>
  ) : (
  <td className="wb-num wb-amt-py" colSpan={6} style={{ color: "var(--wb-text-3)" }}>Not yet admitted</td>
@@ -1238,7 +1238,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <td className="wb-num wb-amt-py">{formatAmt(-data.totalsPy.drawings)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.ni)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.closing)}</td>
- <td className="wb-num wb-amt-py">{data.totalsPy.niPct.toFixed(2)}%</td>
+ <td className="wb-num wb-amt-py">{data.totalsPy.niPct.toFixed(4)}%</td>
  </tr>
  {showVariancePy && (
  <tr>
@@ -1511,9 +1511,11 @@ export default function Workbook() {
  );
  // Layout/Show now live in the centre panel (not the preview) and control what the preview
  // renders when expanded — the preview itself is left settings-free, matching the centre area.
- // Defaults to "horizontal" (partners across, like columns on a real client statement) so the
- // preview shows individual partner information without the preparer needing to toggle it.
- const [capLayout, setCapLayout] = useState<CapLayout>("horizontal");
+ // Defaults to "vertical" (partners down, one row per partner) — confirmed against a real
+ // client's own Statement of Partners' Capital and their explicit preference (readable for
+ // larger partner counts; "partners across" only holds up for 4-5 partners before it needs
+ // landscape or the font gets too small).
+ const [capLayout, setCapLayout] = useState<CapLayout>("vertical");
  const [capDetail, setCapDetail] = useState<CapDetail>(() =>
  ((capitalStatement?.rows.length ?? 0) > 12 || engagement.capitalVisibility !== "open") ? "class" : "individual"
  );
