@@ -767,6 +767,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  onGoToIncome: () => void;
 }) {
  const hasAdj = Math.abs(data.totals.adjustments) > 0.005;
+ const hasAssets = Math.abs(data.totals.assetsIntroduced) > 0.005;
  const ents = capitalEntities(data, detail);
  const manyHolders = data.rows.length > 12;
  const visibilityRestricted = capitalVisibility !== "open";
@@ -792,6 +793,14 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(data.totals.opening)}</td>
  <td className="wb-num">{formatAmt(data.totalsPy.opening)}</td>
  </tr>
+ {hasAssets && (
+ <tr>
+ <td style={{ fontWeight: 500 }}>Introduction of assets</td>
+ <td colSpan={3} />
+ <td className="wb-num">{formatAmt(data.totals.assetsIntroduced)}</td>
+ <td className="wb-num">{formatAmt(data.totalsPy.assetsIntroduced)}</td>
+ </tr>
+ )}
  <tr>
  <td style={{ fontWeight: 500 }}>{labels.contributions}</td>
  <td colSpan={3} />
@@ -855,6 +864,13 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  {ents.map(e => <td key={e.name} className="wb-num">{formatAmt(e.opening)}</td>)}
  <td className="wb-num">{formatAmt(data.totals.opening)}</td>
  </tr>
+ {hasAssets && (
+ <tr>
+ <td>Introduction of assets</td>
+ {ents.map(e => <td key={e.name} className="wb-num">{formatAmt(e.assetsIntroduced)}</td>)}
+ <td className="wb-num">{formatAmt(data.totals.assetsIntroduced)}</td>
+ </tr>
+ )}
  <tr>
  <td>{labels.contributions}</td>
  {ents.map(e => <td key={e.name} className="wb-num">{formatAmt(e.contributions)}</td>)}
@@ -932,6 +948,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <tr>
  <th>{detail === "individual" ? labels.holder : "Total"}</th>
  <th className="wb-num">Opening</th>
+ {hasAssets && <th className="wb-num">Introduction of assets</th>}
  <th className="wb-num">{labels.contributions}</th>
  <th className="wb-num">{labels.drawings}</th>
  <th className="wb-num">Net income</th>
@@ -944,6 +961,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <tr key={e.name}>
  <td>{e.name}</td>
  <td className="wb-num">{formatAmt(e.opening)}</td>
+ {hasAssets && <td className="wb-num">{formatAmt(e.assetsIntroduced)}</td>}
  <td className="wb-num">{formatAmt(e.contributions)}</td>
  <td className="wb-num">{formatAmt(-e.drawings)}</td>
  <td className="wb-num">{formatAmt(e.ni)}</td>
@@ -954,6 +972,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <tr className="wb-total-row">
  <td>Total</td>
  <td className="wb-num">{formatAmt(data.totals.opening)}</td>
+ {hasAssets && <td className="wb-num">{formatAmt(data.totals.assetsIntroduced)}</td>}
  <td className="wb-num">{formatAmt(data.totals.contributions)}</td>
  <td className="wb-num">{formatAmt(-data.totals.drawings)}</td>
  <td className="wb-num">{formatAmt(data.totals.ni)}</td>
@@ -983,7 +1002,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
 
 type CapLayout = "vertical" | "horizontal";
 type CapDetail = "individual" | "class" | "total";
-type CapRowKey = "opening" | "contributions" | "ni" | "drawings" | "adjustments";
+type CapRowKey = "opening" | "assetsIntroduced" | "contributions" | "ni" | "drawings" | "adjustments";
 
 type CapEntity = PublicCapitalEntity;
 
@@ -992,7 +1011,7 @@ function capitalEntities(data: CapitalStatementData, detail: CapDetail): CapEnti
  return toPublicEntities(data.rows);
  }
  if (detail === "class") {
- return data.classTotals.map(c => ({ name: c.label, opening: c.opening, contributions: c.contributions, ni: c.ni, niPct: c.niPct, drawings: c.drawings, adjustments: c.adjustments, closing: c.closing }));
+ return data.classTotals.map(c => ({ name: c.label, opening: c.opening, assetsIntroduced: c.assetsIntroduced, contributions: c.contributions, ni: c.ni, niPct: c.niPct, drawings: c.drawings, adjustments: c.adjustments, closing: c.closing }));
  }
  return [];
 }
@@ -1059,6 +1078,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  layout: CapLayout; detail: CapDetail;
 }) {
  const hasAdj = Math.abs(data.totals.adjustments) > 0.005;
+ const hasAssets = Math.abs(data.totals.assetsIntroduced) > 0.005;
  const ents = capitalEntities(data, detail);
  // Real per-participant prior-year rows (detail === "individual" only — see
  // capitalEntitiesPy's own comment on why "class"/"total" fall back to a totals-only PY line).
@@ -1071,21 +1091,23 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  const cyLabel = `${ents.length ? "Total " : ""}${cyYear}`;
  const pyLabel = `${entsPy.length ? "Total " : ""}${pyYear}`;
 
- // Opening → Contributions → Drawings → Net income → Closing → Net income (loss) % — matches
- // the column order on a real client's own Statement of Partners' Capital (production sample:
- // B&C Health Partnership), rather than an order we invented independently.
- const rowKeys: CapRowKey[] = ["opening", "contributions", "drawings", "ni", ...(hasAdj ? ["adjustments" as const] : [])];
+ // Opening → Introduction of assets → Contributions → Drawings → Net income → Closing → Net
+ // income (loss) % — matches the column order on a real client's own Statement of Partners'
+ // Capital (production sample: B&C Health Partnership), rather than an order we invented
+ // independently.
+ const rowKeys: CapRowKey[] = ["opening", ...(hasAssets ? ["assetsIntroduced" as const] : []), "contributions", "drawings", "ni", ...(hasAdj ? ["adjustments" as const] : [])];
  const rowLabel = (k: CapRowKey) =>
  k === "opening" ? "Opening" :
+ k === "assetsIntroduced" ? "Introduction of assets" :
  k === "contributions" ? labels.contributions :
  k === "ni" ? "Net income allocated" :
  k === "drawings" ? labels.drawings : "Adjustments";
- const rowVal = (o: { opening: number; contributions: number; ni: number; drawings: number; adjustments: number }, k: CapRowKey) =>
+ const rowVal = (o: { opening: number; assetsIntroduced: number; contributions: number; ni: number; drawings: number; adjustments: number }, k: CapRowKey) =>
  k === "drawings" ? -o.drawings : o[k];
  // Prior year never tracks adjustments (the worksheet has no PY adjustments field — there's
  // nothing to reconstruct them from), so its row set is always the CY set minus that one.
  const rowKeysPy = rowKeys.filter((k): k is Exclude<CapRowKey, "adjustments"> => k !== "adjustments");
- const rowValPy = (o: { opening: number; contributions: number; ni: number; drawings: number }, k: Exclude<CapRowKey, "adjustments">) =>
+ const rowValPy = (o: { opening: number; assetsIntroduced: number; contributions: number; ni: number; drawings: number }, k: Exclude<CapRowKey, "adjustments">) =>
  k === "drawings" ? -o.drawings : o[k];
  const showVarianceCy = Math.abs(data.varianceCy) >= 0.005;
  const showVariancePy = Math.abs(data.totalsPy.variance) >= 0.005;
@@ -1174,6 +1196,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <tr>
  <th></th>
  <th className="wb-num">Opening</th>
+ {hasAssets && <th className="wb-num">Introduction of assets</th>}
  <th className="wb-num">{labels.contributions}</th>
  <th className="wb-num">{labels.drawings}</th>
  <th className="wb-num">Net income</th>
@@ -1182,11 +1205,12 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  </tr>
  </thead>
  <tbody>
- <tr className="wb-preview-year-row"><td colSpan={6}>{cyYear}</td></tr>
+ <tr className="wb-preview-year-row"><td colSpan={hasAssets ? 7 : 6}>{cyYear}</td></tr>
  {ents.map(e => (
  <tr key={e.name}>
  <td>{e.name}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(e.opening)}</td>
+ {hasAssets && <td className="wb-num wb-amt-cy">{formatAmt(e.assetsIntroduced)}</td>}
  <td className="wb-num wb-amt-cy">{formatAmt(e.contributions)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(-e.drawings)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(e.ni)}</td>
@@ -1197,6 +1221,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <tr className="wb-preview-total-row">
  <td>{cyLabel}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(data.totals.opening)}</td>
+ {hasAssets && <td className="wb-num wb-amt-cy">{formatAmt(data.totals.assetsIntroduced)}</td>}
  <td className="wb-num wb-amt-cy">{formatAmt(data.totals.contributions)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(-data.totals.drawings)}</td>
  <td className="wb-num wb-amt-cy">{formatAmt(data.totals.ni)}</td>
@@ -1206,12 +1231,12 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  {data.rows.length > 0 && showVarianceCy && (
  <tr>
  <td className="wb-preview-mismatch">Variance vs. Balance Sheet {labels.capitalLabel.toLowerCase()}</td>
- <td className="wb-num wb-amt-cy" colSpan={4} />
+ <td className="wb-num wb-amt-cy" colSpan={hasAssets ? 5 : 4} />
  <td className="wb-num wb-amt-cy wb-preview-mismatch">{formatAmt(data.varianceCy)}</td>
  <td className="wb-num wb-amt-cy" />
  </tr>
  )}
- <tr className="wb-preview-year-row"><td colSpan={6}>{pyYear}</td></tr>
+ <tr className="wb-preview-year-row"><td colSpan={hasAssets ? 7 : 6}>{pyYear}</td></tr>
  {entsPy.length > 0 ? (
  <>
  {entsPy.map(e => (
@@ -1220,6 +1245,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  {e.wasPresent ? (
  <>
  <td className="wb-num wb-amt-py">{formatAmt(e.opening)}</td>
+ {hasAssets && <td className="wb-num wb-amt-py">{formatAmt(e.assetsIntroduced)}</td>}
  <td className="wb-num wb-amt-py">{formatAmt(e.contributions)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(-e.drawings)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(e.ni)}</td>
@@ -1227,13 +1253,14 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <td className="wb-num wb-amt-py">{e.niPct.toFixed(4)}%</td>
  </>
  ) : (
- <td className="wb-num wb-amt-py" colSpan={6} style={{ color: "var(--wb-text-3)" }}>Not yet admitted</td>
+ <td className="wb-num wb-amt-py" colSpan={hasAssets ? 7 : 6} style={{ color: "var(--wb-text-3)" }}>Not yet admitted</td>
  )}
  </tr>
  ))}
  <tr className="wb-preview-total-row">
  <td>{pyLabel}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.opening)}</td>
+ {hasAssets && <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.assetsIntroduced)}</td>}
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.contributions)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(-data.totalsPy.drawings)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.ni)}</td>
@@ -1243,7 +1270,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  {showVariancePy && (
  <tr>
  <td className="wb-preview-mismatch">Variance vs. opening {cyYear}</td>
- <td className="wb-num wb-amt-py" colSpan={4} />
+ <td className="wb-num wb-amt-py" colSpan={hasAssets ? 5 : 4} />
  <td className="wb-num wb-amt-py wb-preview-mismatch">{formatAmt(data.totalsPy.variance)}</td>
  <td className="wb-num wb-amt-py" />
  </tr>
@@ -1253,6 +1280,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <tr className="wb-preview-total-row">
  <td>{pyLabel}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.opening)}</td>
+ {hasAssets && <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.assetsIntroduced)}</td>}
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.contributions)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(-data.totalsPy.drawings)}</td>
  <td className="wb-num wb-amt-py">{formatAmt(data.totalsPy.ni)}</td>
@@ -1516,8 +1544,12 @@ export default function Workbook() {
  // larger partner counts; "partners across" only holds up for 4-5 partners before it needs
  // landscape or the font gets too small).
  const [capLayout, setCapLayout] = useState<CapLayout>("vertical");
+ // Only capitalVisibility (a deliberate per-engagement privacy setting) forces the rolled-up
+ // view — row count doesn't. The client call this was built from explicitly wants individual
+ // partners visible even on large files; that's the whole reason they prefer "partners down"
+ // over "partners across" once a file has more than a handful of partners.
  const [capDetail, setCapDetail] = useState<CapDetail>(() =>
- ((capitalStatement?.rows.length ?? 0) > 12 || engagement.capitalVisibility !== "open") ? "class" : "individual"
+ engagement.capitalVisibility !== "open" ? "class" : "individual"
  );
  // Minimised by default for every statement's preview (Balance Sheet, Income, Capital
  // Statement) — a thin trigger tab on the right slides it open on click, same control
@@ -1730,7 +1762,7 @@ export default function Workbook() {
  label="Show"
  value={capDetail}
  options={[
- { value: "individual", label: `Each ${labels.holder.toLowerCase()}`, disabled: capitalStatement.rows.length > 12 || engagement.capitalVisibility !== "open" },
+ { value: "individual", label: `Each ${labels.holder.toLowerCase()}`, disabled: engagement.capitalVisibility !== "open" },
  { value: "class", label: capitalStatement.classTotals.length > 1 ? "General / limited" : `All ${labels.holders.toLowerCase()}` },
  { value: "total", label: "Totals only" },
  ]}

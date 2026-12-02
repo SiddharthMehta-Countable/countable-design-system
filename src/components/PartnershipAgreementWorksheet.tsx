@@ -82,7 +82,7 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  const { rows: capitalRows, totals, reconciliation, pctTotal, pctOK, recOK } = capital;
  const rows = capitalRows.map(r => ({
  participant: r.participant,
- override: { contributions: r.contributions, drawings: r.drawings, adjustments: r.adjustments },
+ override: { contributions: r.contributions, drawings: r.drawings, adjustments: r.adjustments, assetsIntroduced: r.assetsIntroduced },
  opening: r.opening,
  niAllocated: r.niAllocated,
  closing: r.closing,
@@ -363,6 +363,7 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  <tr className="text-left text-muted-foreground border-b border-border">
  <th className="py-1.5 pr-3 font-medium">{labels.holder}</th>
  <th className="py-1.5 pr-3 font-medium text-right">Opening ($)</th>
+ <th className="py-1.5 pr-3 font-medium text-right">Introduction of assets ($)</th>
  <th className="py-1.5 pr-3 font-medium text-right">{labels.contributions} ($)</th>
  <th className="py-1.5 pr-3 font-medium text-right">{labels.drawings} ($)</th>
  <th className="py-1.5 pr-3 font-medium text-right">Net income allocated ($)</th>
@@ -381,6 +382,9 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  </div>
  </td>
  <td className="py-1.5 pr-3">
+ <Input type="number" value={r.override.assetsIntroduced || ""} onChange={e => updateOverride(r.participant.id, { assetsIntroduced: Number(e.target.value) || 0 })} className="h-8 w-24 text-xs text-right ml-auto" />
+ </td>
+ <td className="py-1.5 pr-3">
  <Input type="number" value={r.override.contributions || ""} onChange={e => updateOverride(r.participant.id, { contributions: Number(e.target.value) || 0 })} className="h-8 w-24 text-xs text-right ml-auto" />
  </td>
  <td className="py-1.5 pr-3">
@@ -396,6 +400,7 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  <tr className="font-semibold border-t-2 border-border">
  <td className="py-1.5 pr-3">Total</td>
  <td className="py-1.5 pr-3 text-right">{fmt(totals.opening)}</td>
+ <td className="py-1.5 pr-3 text-right">{fmt(totals.assetsIntroduced)}</td>
  <td className="py-1.5 pr-3 text-right">{fmt(totals.contributions)}</td>
  <td className="py-1.5 pr-3 text-right">{fmt(totals.drawings)}</td>
  <td className="py-1.5 pr-3 text-right">{fmt(totals.ni)}</td>
@@ -405,7 +410,13 @@ export function PartnershipAgreementWorksheet({ engagementId, entityType, trustV
  </tbody>
  </table>
  </div>
- <p className="text-[11px] text-muted-foreground">Opening and net income allocated are calculated; Contributions, {labels.drawings} and Adjustments are entered here. Use Adjustments for transfers between {labels.holders.toLowerCase()} or corrections, and explain them in the comments below.</p>
+ <p className="text-[11px] text-muted-foreground">Opening and net income allocated are calculated; Introduction of assets, Contributions, {labels.drawings} and Adjustments are entered here. Use Introduction of assets for non-cash capital (property, or a debt forgiven/converted into capital) — keep cash Contributions separate. Use Adjustments for transfers between {labels.holders.toLowerCase()} or corrections, and explain them in the comments below.</p>
+ {Math.abs(totals.adjustments) > 0.005 && (
+ <p className="text-xs text-amber-700 flex items-center gap-1.5">
+ <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+ Adjustments total {fmt(totals.adjustments)}, not zero. If this reflects a change of ownership (a buyout), the amount one {labels.holder.toLowerCase()} owes should equal what another receives — adjustments across {labels.holders.toLowerCase()} should net to zero unless this is a genuine one-sided correction.
+ </p>
+ )}
  </StyledCard>
 
  {/* 4. Reconciliation */}

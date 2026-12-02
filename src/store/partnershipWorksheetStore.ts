@@ -49,6 +49,12 @@ export interface PartnerCapitalOverride {
  // before these existed) still parse; getOverride defaults them to 0.
  contributionsPy?: number;
  drawingsPy?: number;
+ // Non-cash capital introduced (property, or a debt forgiven/converted into capital) — distinct
+ // from cash Contributions on a real partner's own Statement of Partners' Capital (a $2.4M debt
+ // flipped into capital showed as its own "Introduction of assets" column, separate from the
+ // partnership's own nominal cash contributions). Optional for the same reason as above.
+ assetsIntroduced?: number;
+ assetsIntroducedPy?: number;
 }
 
 export interface PWWorksheetState {
@@ -120,6 +126,7 @@ export function savePWWorksheet(engagementId: string, state: PWWorksheetState): 
 
 export function getOverride(state: PWWorksheetState, participantId: string): PartnerCapitalOverride {
  // Defaults merged in (not just a fallback for a missing id) so a worksheet saved before
- // contributionsPy/drawingsPy existed still returns a complete, non-optional shape.
- return { contributions: 0, drawings: 0, adjustments: 0, contributionsPy: 0, drawingsPy: 0, ...state.overridesByParticipantId[participantId] };
+ // contributionsPy/drawingsPy/assetsIntroduced(Py) existed still returns a complete, non-optional
+ // shape.
+ return { contributions: 0, drawings: 0, adjustments: 0, contributionsPy: 0, drawingsPy: 0, assetsIntroduced: 0, assetsIntroducedPy: 0, ...state.overridesByParticipantId[participantId] };
 }

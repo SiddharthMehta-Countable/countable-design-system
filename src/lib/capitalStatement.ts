@@ -52,6 +52,9 @@ export function allocateByWeight(total: number, weights: number[]): number[] {
 export interface CapitalRow {
  participant: Participant;
  opening: number;
+ // Non-cash capital introduced — property, or debt forgiven/converted into capital — distinct
+ // from cash Contributions on the face of a real partner's Statement of Partners' Capital.
+ assetsIntroduced: number;
  contributions: number;
  niAllocated: number;
  // This participant's share of net income, as a % of the total (sums to exactly 100 across all
@@ -76,6 +79,7 @@ export interface CapitalRowPy {
  participant: Participant;
  wasPresent: boolean;
  opening: number;
+ assetsIntroduced: number;
  contributions: number;
  niAllocated: number;
  niPct: number;
@@ -91,6 +95,7 @@ export interface CapitalClassTotal {
  count: number;
  pctTotal: number;
  opening: number;
+ assetsIntroduced: number;
  contributions: number;
  ni: number;
  niPct: number;
@@ -109,10 +114,10 @@ export interface ReconciliationRow {
 
 export interface CapitalStatementData {
  rows: CapitalRow[];
- totals: { opening: number; contributions: number; ni: number; niPct: number; drawings: number; adjustments: number; closing: number };
+ totals: { opening: number; assetsIntroduced: number; contributions: number; ni: number; niPct: number; drawings: number; adjustments: number; closing: number };
  // Real per-participant prior-year roll-forward — see CapitalRowPy's own comment.
  rowsPy: CapitalRowPy[];
- totalsPy: { opening: number; contributions: number; ni: number; niPct: number; drawings: number; closing: number; trueClosing: number; variance: number };
+ totalsPy: { opening: number; assetsIntroduced: number; contributions: number; ni: number; niPct: number; drawings: number; closing: number; trueClosing: number; variance: number };
  classTotals: CapitalClassTotal[];
  reconciliation: ReconciliationRow[];
  pctTotal: number;
@@ -164,8 +169,9 @@ export function buildCapitalStatement(
  const override = getOverride(worksheet, p.id);
  const opening = p.openingCapital ?? 0;
  const niAllocated = niAllocations[idx] ?? 0;
- const closing = opening + override.contributions + niAllocated + override.adjustments - override.drawings;
- return { participant: p, opening, contributions: override.contributions, niAllocated, niPct: niPcts[idx] ?? 0, drawings: override.drawings, adjustments: override.adjustments, closing };
+ const assetsIntroduced = override.assetsIntroduced ?? 0;
+ const closing = opening + assetsIntroduced + override.contributions + niAllocated + override.adjustments - override.drawings;
+ return { participant: p, opening, assetsIntroduced, contributions: override.contributions, niAllocated, niPct: niPcts[idx] ?? 0, drawings: override.drawings, adjustments: override.adjustments, closing };
  });
 
  const isGeneral = (p: Participant) => p.participantClass === "general";
@@ -181,6 +187,7 @@ export function buildCapitalStatement(
  count: list.length,
  pctTotal: sumField(list, r => r.participant.ownershipValue || 0),
  opening: sumField(list, r => r.opening),
+ assetsIntroduced: sumField(list, r => r.assetsIntroduced),
  contributions: sumField(list, r => r.contributions),
  ni: sumField(list, r => r.niAllocated),
  niPct: sumField(list, r => r.niPct),
@@ -195,6 +202,7 @@ export function buildCapitalStatement(
 
  const totals = {
  opening: sumField(rows, r => r.opening),
+ assetsIntroduced: sumField(rows, r => r.assetsIntroduced),
  contributions: sumField(rows, r => r.contributions),
  ni: sumField(rows, r => r.niAllocated),
  niPct: sumField(rows, r => r.niPct),
@@ -215,23 +223,25 @@ export function buildCapitalStatement(
  const rowsPy: CapitalRowPy[] = participants.map((p, idx) => {
  const wasPresent = (p.priorYearOwnershipValue ?? 0) > 0;
  if (!wasPresent) {
- return { participant: p, wasPresent, opening: 0, contributions: 0, niAllocated: 0, niPct: 0, drawings: 0, closing: 0, trueClosing: 0, variance: 0 };
+ return { participant: p, wasPresent, opening: 0, assetsIntroduced: 0, contributions: 0, niAllocated: 0, niPct: 0, drawings: 0, closing: 0, trueClosing: 0, variance: 0 };
  }
  const override = getOverride(worksheet, p.id);
  const opening = p.openingCapitalPy ?? 0;
  const niAllocated = niAllocationsPy[idx] ?? 0;
+ const assetsIntroduced = override.assetsIntroducedPy ?? 0;
  const contributions = override.contributionsPy ?? 0;
  const drawings = override.drawingsPy ?? 0;
- const closing = opening + contributions + niAllocated - drawings;
+ const closing = opening + assetsIntroduced + contributions + niAllocated - drawings;
  // The one PY figure that's independently KNOWN for certain, not built up from the (separately
  // recorded, possibly imperfect) PY opening/activity above — this participant's own CURRENT
  // year opening IS last year's closing, always, by definition of a roll-forward.
  const trueClosing = p.openingCapital ?? 0;
- return { participant: p, wasPresent, opening, contributions, niAllocated, niPct: niPctsPy[idx] ?? 0, drawings, closing, trueClosing, variance: closing - trueClosing };
+ return { participant: p, wasPresent, opening, assetsIntroduced, contributions, niAllocated, niPct: niPctsPy[idx] ?? 0, drawings, closing, trueClosing, variance: closing - trueClosing };
  });
 
  const totalsPy = {
  opening: sumField(rowsPy, r => r.opening),
+ assetsIntroduced: sumField(rowsPy, r => r.assetsIntroduced),
  contributions: sumField(rowsPy, r => r.contributions),
  ni: sumField(rowsPy, r => r.niAllocated),
  niPct: sumField(rowsPy, r => r.niPct),
@@ -266,7 +276,10 @@ export function buildCapitalStatement(
  worksheetVal: sumField(g.list, r => r.opening),
  tbVal: tbOpeningFor(g.list),
  })),
- { label: `${labels.contributions} vs. TB`, worksheetVal: totals.contributions, tbVal: contributionsFromTB },
+ // Non-cash assets introduced still land in the same TB-mapped contribution activity (a debt
+ // converted to capital, for instance) — the statement face splits them out for presentation,
+ // but there's no separate TB bucket to reconcile assetsIntroduced against on its own.
+ { label: `${labels.contributions} vs. TB`, worksheetVal: totals.contributions + totals.assetsIntroduced, tbVal: contributionsFromTB },
  { label: `${labels.drawings} vs. TB`, worksheetVal: totals.drawings, tbVal: drawingsFromTB },
  { label: "Net income allocated vs. Statement of Income (Loss)", worksheetVal: totals.ni, tbVal: netIncome },
  { label: `Closing vs. ${labels.capitalLabel} on Balance Sheet`, worksheetVal: totals.closing, tbVal: balanceSheetCapital },
@@ -288,6 +301,7 @@ export interface PublicCapitalEntity {
  id?: string;
  name: string;
  opening: number;
+ assetsIntroduced: number;
  contributions: number;
  ni: number;
  niPct: number;
@@ -301,6 +315,7 @@ export function toPublicEntities(rows: CapitalRow[]): PublicCapitalEntity[] {
  id: r.participant.id,
  name: r.participant.name || "Unnamed",
  opening: r.opening,
+ assetsIntroduced: r.assetsIntroduced,
  contributions: r.contributions,
  ni: r.niAllocated,
  niPct: r.niPct,
@@ -318,6 +333,7 @@ export interface PublicCapitalEntityPy {
  name: string;
  wasPresent: boolean;
  opening: number;
+ assetsIntroduced: number;
  contributions: number;
  ni: number;
  niPct: number;
@@ -333,6 +349,7 @@ export function toPublicEntitiesPy(rows: CapitalRowPy[]): PublicCapitalEntityPy[
  name: r.participant.name || "Unnamed",
  wasPresent: r.wasPresent,
  opening: r.opening,
+ assetsIntroduced: r.assetsIntroduced,
  contributions: r.contributions,
  ni: r.niAllocated,
  niPct: r.niPct,
