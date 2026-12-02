@@ -223,7 +223,7 @@ export const defaultManualColumnInsertions: ManualColumnInsertions = {
 export const defaultLayoutSettings: LayoutSettings = {
  fontStyle: "arial",
  pageMargin: "actual",
- headerFooterEnabled: true,
+ headerFooterEnabled: false,
  headerScope: "all",
  footerScope: "all",
  headerStretchToFit: true,

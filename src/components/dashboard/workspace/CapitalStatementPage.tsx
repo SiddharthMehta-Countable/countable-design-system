@@ -127,16 +127,20 @@ const CapitalStatementPage = ({ engagementId, entityType, trustVariant = "other"
  Capital visibility is set to {capitalVisibility === "partnerOnly" ? "Partner-only" : "Restricted"} for this engagement — individual {labels.holders.toLowerCase()} figures are not shown on this page.
  </p>
  )}
- <table style={{ width: "100%", borderCollapse: "collapse", fontSize: baseFontSize }}>
+ <table style={{ width: "100%", borderCollapse: "collapse", fontSize: baseFontSize, tableLayout: "fixed" }}>
  <thead>
  <tr>
  <th className={`${thickBorderTop} ${thickBorderBottom}`} style={{ width: "40%", textAlign: "left", padding: "4px 2px" }}></th>
  {visibleRows.map(r => (
  <th key={r.participant.id} className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, width: valueColWidth }}>
+ <span style={{ border: "1px solid hsl(220 15% 80%)", padding: "2px 6px", borderRadius: 3, display: "inline-block", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
  {r.participant.name || labels.holder}
+ </span>
  </th>
  ))}
- <th className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, width: valueColWidth }}>Total</th>
+ <th className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, width: valueColWidth }}>
+ <span style={{ border: "1px solid hsl(220 15% 80%)", padding: "2px 8px", borderRadius: 3 }}>Total</span>
+ </th>
  </tr>
  </thead>
  <tbody>
@@ -167,7 +171,7 @@ const CapitalStatementPage = ({ engagementId, entityType, trustVariant = "other"
  </div>
 
  <div style={{ padding: `12px ${bodyPadding.split(" ")[1] || "48px"} 20px`, textAlign: "center", fontSize: 12 * scale, color: "#5a5a6e" }}>
- See accompanying notes to financial information
+ See accompanying notes to financial statements
  </div>
  {showFooter && (
  <div style={{ background: "hsl(220 15% 96%)", padding: bodyPadding, textAlign: "center", fontSize: 14 * scale, color: "#5a5a6e" }}>

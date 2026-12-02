@@ -1,6 +1,11 @@
+import { useLayoutSettings } from "./LayoutSettingsContext";
+
 const CompilationReportPreview = () => {
  const clientName = "Trucking LLC";
  const periodEnd = "December 31, 2025";
+ const { settings } = useLayoutSettings();
+ const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
+ const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
 
  return (
  <div className="flex-1 flex items-start justify-center overflow-y-auto py-10 bg-muted/30">
@@ -20,6 +25,7 @@ const CompilationReportPreview = () => {
  }}
  >
  {/* Header */}
+ {showHeader && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -31,6 +37,7 @@ const CompilationReportPreview = () => {
  >
  Header will come here
  </div>
+ )}
 
  {/* Body */}
  <div style={{ flex: 1, padding: "40px 48px 32px" }}>
@@ -84,6 +91,7 @@ const CompilationReportPreview = () => {
  </div>
 
  {/* Footer */}
+ {showFooter && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -95,6 +103,7 @@ const CompilationReportPreview = () => {
  >
  Footer will come here
  </div>
+ )}
 
  {/* Watermark */}
  <div

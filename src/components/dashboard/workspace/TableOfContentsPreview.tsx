@@ -1,3 +1,5 @@
+import { useLayoutSettings } from "./LayoutSettingsContext";
+
 const tocItems = [
  { title: "Independent Auditor's Report", page: 1 },
  { title: "Balance Sheet", page: 2 },
@@ -7,6 +9,9 @@ const tocItems = [
 ];
 
 const TableOfContentsPreview = () => {
+ const { settings } = useLayoutSettings();
+ const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
+ const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
  return (
  <div className="flex-1 flex items-start justify-center overflow-y-auto py-10 bg-muted/30">
  <div
@@ -25,6 +30,7 @@ const TableOfContentsPreview = () => {
  }}
  >
  {/* Header */}
+ {showHeader && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -36,6 +42,7 @@ const TableOfContentsPreview = () => {
  >
  Header will come here
  </div>
+ )}
 
  {/* Body */}
  <div style={{ flex: 1, padding: "60px 48px 32px" }}>
@@ -87,6 +94,7 @@ const TableOfContentsPreview = () => {
  </div>
 
  {/* Footer */}
+ {showFooter && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -98,6 +106,7 @@ const TableOfContentsPreview = () => {
  >
  Footer will come here
  </div>
+ )}
 
  {/* Watermark */}
  <div

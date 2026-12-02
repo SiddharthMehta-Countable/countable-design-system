@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLayoutSettings } from "./LayoutSettingsContext";
 
 const AuditorReportPreview = () => {
  const clientName = "Northline Precision Manufacturing Inc.";
@@ -6,6 +7,9 @@ const AuditorReportPreview = () => {
  const firmName = "Maple Grove Accounting Professional Corporation";
  const firmCity = "Toronto, Ontario";
  const firmDate = "March 14, 2026";
+ const { settings } = useLayoutSettings();
+ const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
+ const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
 
  const sectionTitle = (text: string) => (
   <p style={{ fontWeight: 700, marginBottom: 8, marginTop: 20, lineHeight: 1.7 }}>{text}</p>
@@ -32,9 +36,11 @@ const AuditorReportPreview = () => {
     }}
    >
     {/* Header */}
+    {showHeader && (
     <div style={{ background: "hsl(220 15% 96%)", padding: "32px 48px", textAlign: "center", fontSize: 13, color: "#5a5a6e" }}>
      Header will come here
     </div>
+    )}
 
     {/* Body */}
     <div style={{ flex: 1, padding: "40px 48px 40px" }}>
@@ -120,9 +126,11 @@ const AuditorReportPreview = () => {
     </div>
 
     {/* Footer */}
+    {showFooter && (
     <div style={{ background: "hsl(220 15% 96%)", padding: "32px 48px", textAlign: "center", fontSize: 13, color: "#5a5a6e" }}>
      Footer will come here
     </div>
+    )}
 
     {/* Watermark */}
     <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%) rotate(-45deg)", fontSize: 64, fontWeight: 700, color: "rgba(0,0,0,0.07)", whiteSpace: "nowrap", pointerEvents: "none", userSelect: "none", letterSpacing: 6 }}>

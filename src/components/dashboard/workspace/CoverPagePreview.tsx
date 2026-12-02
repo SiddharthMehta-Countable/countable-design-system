@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import CoverPageToolbar, { CoverPageFormatting, defaultFormatting } from "./CoverPageToolbar";
+import { useLayoutSettings } from "./LayoutSettingsContext";
 
 interface CoverPagePreviewProps {
  isEditMode?: boolean;
@@ -220,6 +221,9 @@ const CoverPagePreview = ({ isEditMode = false, onContentChanged, templateType =
  };
 
  const showOutline = toolbarVisible || isHovered || !!editingField;
+ const { settings } = useLayoutSettings();
+ const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
+ const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
 
  return (
  <div className="flex-1 flex items-center justify-center p-6 bg-muted/30 relative">
@@ -239,9 +243,11 @@ const CoverPagePreview = ({ isEditMode = false, onContentChanged, templateType =
  }}
  >
  {/* Header */}
+ {showHeader && (
  <div style={{ background: "hsl(220 15% 96%)", padding: "32px 48px", textAlign: "center", fontSize: 14, color: "#5a5a6e" }}>
  Header will come here
  </div>
+ )}
 
  {/* Body */}
  <div style={{ flex: 1, position: "relative", overflow: "visible" }}>
@@ -315,9 +321,11 @@ const CoverPagePreview = ({ isEditMode = false, onContentChanged, templateType =
  </div>
 
  {/* Footer */}
+ {showFooter && (
  <div style={{ background: "hsl(220 15% 96%)", padding: "32px 48px", textAlign: "center", fontSize: 14, color: "#5a5a6e" }}>
  Footer will come here
  </div>
+ )}
 
  {/* Watermark */}
  <div

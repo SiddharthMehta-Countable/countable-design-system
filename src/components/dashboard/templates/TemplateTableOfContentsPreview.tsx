@@ -1,3 +1,5 @@
+import { useLayoutSettings } from "@/components/dashboard/workspace/LayoutSettingsContext";
+
 interface TocDoc {
  id: number;
  label: string;
@@ -13,6 +15,9 @@ const TemplateTableOfContentsPreview = ({ docs }: TemplateTableOfContentsPreview
  const tocEntries = docs
 .filter((d) => !d.hidden && d.id > 2)
 .map((d) => ({ title: d.label, page: "#" }));
+ const { settings } = useLayoutSettings();
+ const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
+ const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
 
  return (
  <div className="flex-1 flex items-start justify-center overflow-y-auto py-10 bg-muted/30">
@@ -31,6 +36,7 @@ const TemplateTableOfContentsPreview = ({ docs }: TemplateTableOfContentsPreview
  }}
  >
  {/* Header */}
+ {showHeader && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -42,6 +48,7 @@ const TemplateTableOfContentsPreview = ({ docs }: TemplateTableOfContentsPreview
  >
  Header will come here
  </div>
+ )}
 
  {/* Body */}
  <div style={{ flex: 1, padding: "60px 48px 32px" }}>
@@ -81,6 +88,7 @@ const TemplateTableOfContentsPreview = ({ docs }: TemplateTableOfContentsPreview
  </div>
 
  {/* Footer */}
+ {showFooter && (
  <div
  style={{
  background: "hsl(220 15% 96%)",
@@ -92,6 +100,7 @@ const TemplateTableOfContentsPreview = ({ docs }: TemplateTableOfContentsPreview
  >
  Footer will come here
  </div>
+ )}
  </div>
  </div>
  );

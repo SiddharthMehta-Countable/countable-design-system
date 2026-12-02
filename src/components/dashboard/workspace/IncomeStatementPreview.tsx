@@ -135,7 +135,7 @@ const IncomeStatementPreview = ({ isEditMode = false, onContentChanged, entityTy
  )}
  </>
  )}
- {label}
+ <span style={{ border: "1px solid hsl(220 15% 80%)", padding: "2px 8px", borderRadius: 3 }}>{label}</span>
  </th>
  );
 
@@ -243,7 +243,7 @@ const IncomeStatementPreview = ({ isEditMode = false, onContentChanged, entityTy
  </div>
 
  <div style={{ padding: `12px ${bodyPadding.split(" ")[1] || "48px"} 20px`, textAlign: "center", fontSize: 12 * scale, color: "#5a5a6e" }}>
- See accompanying notes to financial information
+ See accompanying notes to financial statements
  </div>
  {showFooter && (
  <div style={{ background: "hsl(220 15% 96%)", padding: bodyPadding, textAlign: "center", fontSize: 14 * scale, color: "#5a5a6e" }}>
