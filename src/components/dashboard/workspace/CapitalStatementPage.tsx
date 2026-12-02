@@ -55,6 +55,9 @@ const CapitalStatementPage = ({ engagementId, entityType, trustVariant = "other"
  const capitalVisibility = getEngagementMeta(engagementId).capitalVisibility ?? "open";
  const visibilityRestricted = capitalVisibility !== "open";
  const visibleRows = visibilityRestricted ? [] : data.rows;
+ // Label column at 40%, value columns splitting the remaining 60% evenly — the same column-width
+ // convention as the Templates module's own statement pages (e.g. TemplatePartnersCapitalPreview.tsx).
+ const valueColWidth = `${(60 / (visibleRows.length + 1)).toFixed(2)}%`;
 
  const showHeader = settings.headerFooterEnabled && settings.headerScope !== "none";
  const showFooter = settings.headerFooterEnabled && settings.footerScope !== "none";
@@ -127,13 +130,13 @@ const CapitalStatementPage = ({ engagementId, entityType, trustVariant = "other"
  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: baseFontSize }}>
  <thead>
  <tr>
- <th className={`${thickBorderTop} ${thickBorderBottom}`} style={{ textAlign: "left", padding: "4px 2px" }}></th>
+ <th className={`${thickBorderTop} ${thickBorderBottom}`} style={{ width: "40%", textAlign: "left", padding: "4px 2px" }}></th>
  {visibleRows.map(r => (
- <th key={r.participant.id} className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, minWidth: 90 }}>
+ <th key={r.participant.id} className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, width: valueColWidth }}>
  {r.participant.name || labels.holder}
  </th>
  ))}
- <th className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, minWidth: 90 }}>Total</th>
+ <th className={`${cellStyle} ${thickBorderTop} ${thickBorderBottom}`} style={{ fontWeight: 700, width: valueColWidth }}>Total</th>
  </tr>
  </thead>
  <tbody>

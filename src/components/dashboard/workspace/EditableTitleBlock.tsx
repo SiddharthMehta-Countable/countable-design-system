@@ -203,10 +203,10 @@ const EditableTitleBlock = ({
 
  if (!isEditMode) {
  return (
- <div style={{ marginBottom: 4 }}>
- <div style={{ fontWeight: 700, fontSize: 18,...getFieldStyles("entityName") }}>{applyText(entityName, "entityName")}</div>
- <div style={{ fontWeight: 700, fontSize: 18,...getFieldStyles("pageName") }}>{applyText(pageName, "pageName")}</div>
- <div style={{ fontWeight: 700, fontSize: 18, marginTop: 2,...getFieldStyles("dateLabel") }}>{applyText(dateLabel, "dateLabel")}</div>
+ <div style={{ marginBottom: 18 }}>
+ <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 2,...getFieldStyles("entityName") }}>{applyText(entityName, "entityName")}</div>
+ <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 2,...getFieldStyles("pageName") }}>{applyText(pageName, "pageName")}</div>
+ <div style={{ fontWeight: 700, fontSize: 15,...getFieldStyles("dateLabel") }}>{applyText(dateLabel, "dateLabel")}</div>
  </div>
  );
  }
