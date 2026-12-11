@@ -3347,7 +3347,7 @@ export default function EngagementDetail() {
  </div>
  );
  })() : checklistKey === 'pc-worksheet' ? (
- <PartnersCapitalWorksheet engagementId={engagementId ?? ''} entityType={clientEntityType} />
+        <PartnersCapitalWorksheet engagementId={engagementId ?? ''} entityType={clientEntityType} trustVariant={clientTrustVariant} />
  ) : checklistKey === 'pw-worksheet' ? (
  <PartnershipAgreementWorksheet
  engagementId={engagementId ?? ''}
