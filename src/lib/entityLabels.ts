@@ -8,6 +8,14 @@ import type { Participant } from "@/store/participantsStore";
 
 export type EntityKind = "Partnership" | "Trust";
 
+// A client's entityType is a loose string (seed data includes values like "Corporation (CCPC)",
+// not just the plain "Corporation"), so callers that need an EntityKind should check FOR
+// Partnership/Trust membership rather than check AGAINST "Corporation" — the latter silently
+// fails to exclude a "Corporation (CCPC)" client were it ever to carry registered participants.
+export function isParticipantEntityType(entityType: string): entityType is EntityKind {
+ return entityType === "Partnership" || entityType === "Trust";
+}
+
 export interface EntityLabels {
  holder: string; // "Partner" | "Unitholder" | "Beneficiary"
  holders: string; // plural

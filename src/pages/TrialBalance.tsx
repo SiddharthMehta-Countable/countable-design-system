@@ -48,6 +48,7 @@ import { loadTBMappingOverrides, saveTBMappingOverrides, type TBRowOverride } fr
 import MergeAccounts from "@/pages/MergeAccounts";
 import { GifiMappingTray } from "@/components/GifiMappingTray";
 import { GIFI_MAPPING, formatGifiLabel } from "@/lib/gifiMapping";
+import { isParticipantEntityType } from "@/lib/entityLabels";
 import {
  ChevronDown,
  ChevronLeft,
@@ -317,7 +318,7 @@ function allocateNIByOwnership(total: number, weights: number[]): number[] {
 // accounts). Opening balance comes from the participant's own openingCapital, not an invented
 // figure.
 export function buildParticipantScopedRows(entityType: string, participants: Participant[]): TBRow[] {
- if (entityType === "Corporation" || participants.length === 0) return [];
+ if (!isParticipantEntityType(entityType) || participants.length === 0) return [];
  const nameLabel = entityType === "Trust" ? "Beneficiary" : "Partner";
  const niShares = allocateNIByOwnership(netIncome.final, participants.map(p => p.ownershipValue || 0));
  const rows: TBRow[] = [];
@@ -546,7 +547,7 @@ export default function TrialBalance() {
  // engine for any participant-scoped row still missing a participant. Every suggestion here
  // is unconfirmed (autoAssigned: true) and can be overridden in the row's own Select.
  useEffect(() => {
- if (!engagementId || clientEntityType === "Corporation") return;
+ if (!engagementId || !isParticipantEntityType(clientEntityType)) return;
  setTrialBalanceData(prev => {
  let changed = false;
  const withSeedRows = [...prev];
@@ -1223,7 +1224,7 @@ export default function TrialBalance() {
  <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{row.changePct}</td>
  <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{row.py2}</td>
  <td className="px-6 py-2 text-right whitespace-nowrap">
- {clientEntityType === "Corporation" ? (
+ {!isParticipantEntityType(clientEntityType) ? (
  <Input
  type="number"
  value={row.mapNo === "" ? "" : row.mapNo}
@@ -1283,7 +1284,7 @@ export default function TrialBalance() {
  <span className="text-link font-medium">{row.cfCategory}</span>
  </td>
  <td className="px-6 py-2 text-center whitespace-nowrap">
- {clientEntityType === "Corporation" ? (
+ {!isParticipantEntityType(clientEntityType) ? (
  <Input
  type="number"
  value={row.taxCode === "" ? "" : row.taxCode}

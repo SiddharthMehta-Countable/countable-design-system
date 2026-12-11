@@ -3,7 +3,7 @@ import { StyledCard } from "@/components/ui/card";
 import { loadParticipants } from "@/store/participantsStore";
 import { loadPWWorksheet } from "@/store/partnershipWorksheetStore";
 import { buildCapitalStatement } from "@/lib/capitalStatement";
-import type { EntityKind } from "@/lib/entityLabels";
+import { isParticipantEntityType } from "@/lib/entityLabels";
 
 interface PartnersCapitalWorksheetProps {
  engagementId: string;
@@ -27,9 +27,9 @@ export function PartnersCapitalWorksheet({ engagementId, entityType, trustVarian
  const nameLabel = entityType === "Trust" ? "Beneficiary" : "Partner";
 
  const capital = useMemo(
- () => entityType === "Corporation" || participants.length === 0
+ () => !isParticipantEntityType(entityType) || participants.length === 0
  ? null
- : buildCapitalStatement(engagementId, entityType as EntityKind, participants, loadPWWorksheet(engagementId), trustVariant),
+ : buildCapitalStatement(engagementId, entityType, participants, loadPWWorksheet(engagementId), trustVariant),
  // eslint-disable-next-line react-hooks/exhaustive-deps
  [engagementId, entityType, participants.length, trustVariant]
  );
@@ -37,7 +37,7 @@ export function PartnersCapitalWorksheet({ engagementId, entityType, trustVarian
  const totals = capital?.totals;
 
  return (
- <div className="flex-1 overflow-auto p-6 bg-background">
+ <div className="flex-1 overflow-auto p-6 pb-16 bg-background">
  <StyledCard className="p-6 flex flex-col gap-4 max-w-5xl">
  <div>
  <h2 className="text-sm font-semibold text-foreground">Partners' Capital</h2>
