@@ -531,6 +531,17 @@ export default function Dashboard() {
  <UseCasesPanel />
  </div>
 
+ <div className="flex-shrink-0">
+ <button
+ type="button"
+ onClick={() => navigate("/partners-capital-flow-preview")}
+ className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-200 cursor-pointer hover:brightness-95 transition-all"
+ title="Open the isolated Partners' Capital flow preview for the PO walkthrough"
+ >
+ New: Partners' Capital Flow (PO preview)
+ </button>
+ </div>
+
  {/* Engagements Table - Enhanced styling */}
  <StyledCard className="overflow-hidden flex flex-col flex-1 min-h-0">
  <div className="px-6 py-5 flex items-center justify-between flex-shrink-0 bg-card">
