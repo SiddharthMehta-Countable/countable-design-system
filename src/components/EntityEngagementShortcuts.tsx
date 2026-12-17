@@ -16,6 +16,10 @@ const SHORTCUTS: { entity: "Partnership" | "Trust"; engagementType: "Compilation
  // Limited split at all, modeled on a real client-provided Statement of Partners' Capital.
  // Needs its own label: "Partnership · Compilation" is already WCP's shortcut above.
  { entity: "Partnership", engagementType: "Compilation", engagementId: "COM-BCH-Dec312024", label: "Partnership · No GP/LP split" },
+ // Harborview Properties Partnership (clientsData.ts's DEMO-HBV) — PO preview fixture from the
+ // Dec 2026 regroup: a plain two-GP/one-LP real-estate partnership, modeled on the scenario
+ // walked through with Darren on the 11/28 client call.
+ { entity: "Partnership", engagementType: "Compilation", engagementId: "COM-HBV-Dec312025", label: "Partnership · PO preview" },
 ];
 
 const ENTITY_VARIANT = { Partnership: "warning", Trust: "feature" } as const;

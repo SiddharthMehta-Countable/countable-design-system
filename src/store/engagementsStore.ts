@@ -45,6 +45,9 @@ export const SEED_ENGAGEMENTS: EngagementRecord[] = [
  // B&C Health Partnership — two corporate partners, no General/Limited split (see matching
  // Client entry in clientsData.ts and SEED_PARTICIPANTS in participantsStore.ts).
  { id: "COM-BCH-Dec312024", client: "B&C Health Partnership", type: "Compilation (COM)", yearEnd: "Dec 31, 2024", team: "R. Chandra", status: "In Progress", statusVariant: "inProgress", hasRF: false, dateCreated: "Jan 15, 2025 09:00 AM", firstYearAudit: false },
+ // Harborview Properties Partnership — PO preview fixture (see matching Client entry in
+ // clientsData.ts and SEED_PARTICIPANTS in participantsStore.ts).
+ { id: "COM-HBV-Dec312025", client: "Harborview Properties Partnership", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "R. Chandra", status: "In Progress", statusVariant: "inProgress", hasRF: false, dateCreated: "Jan 15, 2026 09:00 AM", firstYearAudit: false },
 ];
 
 function seedDemoEngagementMeta() {

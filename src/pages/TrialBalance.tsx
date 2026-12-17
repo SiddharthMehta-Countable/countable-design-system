@@ -277,6 +277,10 @@ export const MOCK_PARTICIPANT_DRAWINGS: Record<string, number> = {
  // same as how a real partner with no contribution that year has no such account to map.
  "BCH-ALAN": 325602,
  "BCH-BACCHIOCHI": 350357,
+ // Harborview Properties Partnership — PO preview fixture.
+ "HBV-JORDAN": 150000,
+ "HBV-MORGAN": 90000,
+ "HBV-CASEY": 40000,
 };
 
 // Mock current-year contributions per participant — same demo purpose as
@@ -289,6 +293,9 @@ export const MOCK_PARTICIPANT_CONTRIBUTIONS: Record<string, number> = {
  "WCP-PRIYA": 10000,
  "BFT-TAYLOR": 40000,
  "BFT-JORDAN": 20000,
+ // Harborview Properties Partnership — PO preview fixture. Only the limited partner has a
+ // contribution this year, matching the "-" convention BCH uses above for a partner with none.
+ "HBV-CASEY": 25000,
 };
 
 // Splits `total` across `weights` (not necessarily summing to 100) so every participant's share

@@ -612,6 +612,33 @@ export const clientsData: Client[] = [
  // two corporate partners (professional corporations, not individuals) with a plain profit %
  // split and no General/Limited structure at all, proving hasActualClassSplit's "no split unless
  // the data actually has one" fix and the corporate participantType end to end.
+ // PO preview fixture (Dec 2026 regroup) — a simple two-GP/one-LP real-estate partnership,
+ // modeled on the scenario walked through with Darren on the 11/28 client call, so the PO can
+ // click through the real Trial Balance / Partnership Agreement & Capital / Statement of
+ // Partners' Capital pages end to end instead of a mocked-up preview. Purely additive — doesn't
+ // touch the WCP/BFT/BCH fixtures above.
+ {
+  id: 'DEMO-HBV',
+  entityName: 'Harborview Properties Partnership',
+  legalEntityName: 'Harborview Properties Partnership',
+  entityType: 'Partnership',
+  status: 'Accepted',
+  integration: 'none',
+  contactName: 'Jordan Blake',
+  contactPerson: 'Jordan Blake',
+  engagementPartner: 'R. Chandra',
+  email: 'jordan@harborviewproperties.ca',
+  repository: 'Repository',
+  assignedPartner: 'Cpt',
+  assignedTeam: null,
+  businessPhone: '(778) 555-0164',
+  cellPhone: null,
+  clientCountry: 'ca',
+  industryType: 'Real Estate',
+  engagements: [
+   { id: 'COM-HBV-Dec312025', type: 'Compilation (COM)', periodEnd: 'Dec 31, 2025', status: 'In Progress', dateCreated: 'Jan 15, 2026 09:00 AM' },
+  ],
+ },
  {
   id: 'DEMO-BCH',
   entityName: 'B&C Health Partnership',

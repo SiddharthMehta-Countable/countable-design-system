@@ -86,6 +86,13 @@ const SEED_PARTICIPANTS: Record<string, Participant[]> = {
  { id: "BCH-ALAN", engagementId: "COM-BCH-Dec312024", name: "Alan Chan Psychology Professional Corporation", participantType: "corporate", participantClass: "general", ownershipMode: "percentage", ownershipValue: 47.19, priorYearOwnershipValue: 47.19, signingAuthority: true, openingCapital: 135547, openingCapitalPy: 309300, admissionDate: null, retirementDate: null, displayOrder: 0 },
  { id: "BCH-BACCHIOCHI", engagementId: "COM-BCH-Dec312024", name: "Bacchiochi Psychology Professional Corporation", participantType: "corporate", participantClass: "general", ownershipMode: "percentage", ownershipValue: 52.81, priorYearOwnershipValue: 52.81, signingAuthority: true, openingCapital: -243150, openingCapitalPy: -60200, admissionDate: null, retirementDate: null, displayOrder: 1 },
  ],
+ // Harborview Properties Partnership — PO preview fixture, modeled on the two-GP/one-LP
+ // real-estate partnership scenario from the 11/28 call with Darren.
+ "COM-HBV-Dec312025": [
+ { id: "HBV-JORDAN", engagementId: "COM-HBV-Dec312025", name: "Jordan Blake", participantType: "individual", participantClass: "general", ownershipMode: "percentage", ownershipValue: 50, signingAuthority: true, openingCapital: 320000, admissionDate: null, retirementDate: null, displayOrder: 0 },
+ { id: "HBV-MORGAN", engagementId: "COM-HBV-Dec312025", name: "Morgan Ellis", participantType: "individual", participantClass: "general", ownershipMode: "percentage", ownershipValue: 30, signingAuthority: true, openingCapital: 180000, admissionDate: null, retirementDate: null, displayOrder: 1 },
+ { id: "HBV-CASEY", engagementId: "COM-HBV-Dec312025", name: "Casey Nguyen", participantType: "individual", participantClass: "limited", ownershipMode: "percentage", ownershipValue: 20, signingAuthority: false, openingCapital: 95000, admissionDate: null, retirementDate: null, displayOrder: 2 },
+ ],
 };
 
 export function loadParticipants(engagementId: string): Participant[] {

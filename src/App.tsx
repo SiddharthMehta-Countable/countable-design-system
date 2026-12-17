@@ -24,7 +24,6 @@ import Teams, { EditTeamMember } from "./pages/Teams";
 import AddTeamMember from "./pages/AddTeamMember";
 import UploadTeamMembers from "./pages/UploadTeamMembers";
 import DesignSystem from "./pages/DesignSystem";
-import PartnersCapitalFlowDemo from "./pages/PartnersCapitalFlowDemo";
 import EngagementTemplates from "./pages/EngagementTemplates";
 import FinancialStatementTemplates from "./pages/FinancialStatementTemplates";
 import AuditDependencyRegister from "./pages/AuditDependencyRegister";
@@ -71,7 +70,6 @@ const App = () => (
  <Route path="/engagement-templates" element={<EngagementTemplates />} />
  <Route path="/financial-statement-templates" element={<FinancialStatementTemplates />} />
  <Route path="/design-system" element={<DesignSystem />} />
- <Route path="/partners-capital-flow-preview" element={<PartnersCapitalFlowDemo />} />
  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
  <Route path="*" element={<NotFound />} />
  </Routes>

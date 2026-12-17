@@ -102,6 +102,14 @@ const BCH_DRAWINGS_OVERRIDES: PWWorksheetState["overridesByParticipantId"] = {
  "BCH-ALAN": { contributions: 0, drawings: 325602, adjustments: 0, contributionsPy: 0, drawingsPy: 180000 },
  "BCH-BACCHIOCHI": { contributions: 0, drawings: 350357, adjustments: 0, contributionsPy: 0, drawingsPy: 190000 },
 };
+// Harborview Properties Partnership — PO preview fixture (two-GP/one-LP real-estate partnership
+// scenario from the 11/28 call with Darren). Only Casey (the LP) has a contribution this year,
+// matching MOCK_PARTICIPANT_CONTRIBUTIONS in TrialBalance.tsx.
+const HBV_DRAWINGS_OVERRIDES: PWWorksheetState["overridesByParticipantId"] = {
+ "HBV-JORDAN": { contributions: 0, drawings: 150000, adjustments: 0 },
+ "HBV-MORGAN": { contributions: 0, drawings: 90000, adjustments: 0 },
+ "HBV-CASEY": { contributions: 25000, drawings: 40000, adjustments: 0 },
+};
 const SEED_PW_WORKSHEETS: Record<string, PWWorksheetState> = {
  "COM-WCP-Dec312024": { ...blankWorksheetState(), overridesByParticipantId: WCP_DRAWINGS_OVERRIDES },
  "REV-WCP-Dec312024": { ...blankWorksheetState(), overridesByParticipantId: WCP_DRAWINGS_OVERRIDES },
@@ -110,6 +118,7 @@ const SEED_PW_WORKSHEETS: Record<string, PWWorksheetState> = {
  "REV-BFT-Dec312024": { ...blankWorksheetState(), overridesByParticipantId: BFT_DRAWINGS_OVERRIDES },
  "T3-BFT-Dec312024": { ...blankWorksheetState(), overridesByParticipantId: BFT_DRAWINGS_OVERRIDES },
  "COM-BCH-Dec312024": { ...blankWorksheetState(), overridesByParticipantId: BCH_DRAWINGS_OVERRIDES },
+ "COM-HBV-Dec312025": { ...blankWorksheetState(), overridesByParticipantId: HBV_DRAWINGS_OVERRIDES },
 };
 
 export function loadPWWorksheet(engagementId: string): PWWorksheetState {
