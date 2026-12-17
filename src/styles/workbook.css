@@ -398,6 +398,42 @@
 .workbook-shell .wb-data-table td.wb-num,
 .workbook-shell .wb-data-table th.wb-num { text-align: right; font-variant-numeric: tabular-nums; }
 .workbook-shell .wb-data-table tbody tr:hover { background: var(--wb-row-hover); }
+
+/* Sortable column header button — looks like the plain header text it replaces until hovered */
+.workbook-shell .wb-sort-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+}
+.workbook-shell .wb-sort-th-num { flex-direction: row-reverse; }
+.workbook-shell .wb-sort-th:hover { color: var(--wb-primary); }
+
+/* Inline-editable number cell on the Statement of Partners' Capital centre — reads like plain
+   text until focused, so an editable row doesn't look visually different from a read-only one. */
+.workbook-shell .wb-cell-input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--wb-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: 2px 4px;
+}
+.workbook-shell .wb-cell-input:hover { border-color: var(--wb-border); }
+.workbook-shell .wb-cell-input:focus {
+  outline: none;
+  border-color: var(--wb-primary);
+  background: var(--wb-panel);
+}
 .workbook-shell .wb-group-header td {
   background: var(--wb-panel-alt);
   font-weight: 600;

@@ -19,6 +19,9 @@ import {
  X,
  PanelLeft,
  PanelRight,
+ ArrowUp,
+ ArrowDown,
+ ArrowUpDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,9 +60,9 @@ import {
 } from "@/lib/workbookStatements";
 import { loadCfOverrides, saveCfOverrides } from "@/store/cashFlowMappingStore";
 import { loadParticipants, type Participant } from "@/store/participantsStore";
-import { loadPWWorksheet } from "@/store/partnershipWorksheetStore";
+import { loadPWWorksheet, savePWWorksheet, getOverride, type PWWorksheetState, type PartnerCapitalOverride } from "@/store/partnershipWorksheetStore";
 import { getEntityLabels, type EntityKind, type EntityLabels } from "@/lib/entityLabels";
-import { buildCapitalStatement, toPublicEntities, toPublicEntitiesPy, type CapitalStatementData, type PublicCapitalEntity, type PublicCapitalEntityPy } from "@/lib/capitalStatement";
+import { buildCapitalStatement, toPublicEntities, toPublicEntitiesPy, type CapitalStatementData, type CapitalRow, type PublicCapitalEntity, type PublicCapitalEntityPy } from "@/lib/capitalStatement";
 import "@/styles/workbook.css";
 
 export type { Row, Group };
@@ -758,19 +761,44 @@ function CashFlowPreview({ cf, client, yearEnd }: { cf: CashFlowData; client: st
 }
 
 // ── Statement of Partners'/Unitholders' Capital (P10) ───────────────────────────────────────
-function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibility = "open", onGoToIncome }: {
+function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibility = "open", onGoToIncome, search = "", onUpdateOverride }: {
  data: CapitalStatementData;
  labels: EntityLabels;
  layout: CapLayout;
  detail: CapDetail;
  capitalVisibility?: "open" | "restricted" | "partnerOnly";
  onGoToIncome: () => void;
+ search?: string;
+ onUpdateOverride: (participantId: string, patch: Partial<PartnerCapitalOverride>) => void;
 }) {
  const hasAdj = Math.abs(data.totals.adjustments) > 0.005;
  const hasAssets = Math.abs(data.totals.assetsIntroduced) > 0.005;
  const ents = capitalEntities(data, detail);
  const manyHolders = data.rows.length > 12;
  const visibilityRestricted = capitalVisibility !== "open";
+ // Search (the toolbar's own search box) and sort only apply to the one-row-per-partner table —
+ // "class"/"total" are already rolled up, and "horizontal" transposes partners into columns
+ // where neither concept reads naturally.
+ const [sortKey, setSortKey] = useState<CapSortKey>("name");
+ const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+ const toggleSort = (key: CapSortKey) => {
+ if (key === sortKey) setSortDir(d => (d === "asc" ? "desc" : "asc"));
+ else { setSortKey(key); setSortDir("asc"); }
+ };
+ const sortIcon = (key: CapSortKey) =>
+ sortKey !== key ? <ArrowUpDown className="h-3 w-3" style={{ opacity: 0.4 }} />
+ : sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
+ const visibleRows = useMemo(() => {
+ if (detail !== "individual") return [];
+ const q = search.trim().toLowerCase();
+ const filtered = q ? data.rows.filter(r => r.participant.name.toLowerCase().includes(q)) : data.rows;
+ const dir = sortDir === "asc" ? 1 : -1;
+ return [...filtered].sort((a, b) => {
+ if (sortKey === "name") return a.participant.name.localeCompare(b.participant.name) * dir;
+ if (sortKey === "opening") return (a.opening - b.opening) * dir;
+ return (a.closing - b.closing) * dir;
+ });
+ }, [data.rows, detail, search, sortKey, sortDir]);
  return (
  <div className="flex flex-col gap-6" data-tour="wb-capital-centre">
  {(manyHolders && detail === "individual") || visibilityRestricted ? (
@@ -946,29 +974,81 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <table className="wb-data-table">
  <thead>
  <tr>
- <th>{detail === "individual" ? labels.holder : "Total"}</th>
- <th className="wb-num">Opening</th>
+ <th>
+ {detail === "individual" ? (
+ <button type="button" onClick={() => toggleSort("name")} className="wb-sort-th">
+ {labels.holder} {sortIcon("name")}
+ </button>
+ ) : "Total"}
+ </th>
+ <th className="wb-num">
+ {detail === "individual" ? (
+ <button type="button" onClick={() => toggleSort("opening")} className="wb-sort-th wb-sort-th-num">
+ Opening {sortIcon("opening")}
+ </button>
+ ) : "Opening"}
+ </th>
  {hasAssets && <th className="wb-num">Introduction of assets</th>}
  <th className="wb-num">{labels.contributions}</th>
  <th className="wb-num">{labels.drawings}</th>
  <th className="wb-num">Net income</th>
- <th className="wb-num">Closing</th>
+ <th className="wb-num">
+ {detail === "individual" ? (
+ <button type="button" onClick={() => toggleSort("closing")} className="wb-sort-th wb-sort-th-num">
+ Closing {sortIcon("closing")}
+ </button>
+ ) : "Closing"}
+ </th>
  <th className="wb-num">Net income (loss) %</th>
  </tr>
  </thead>
  <tbody>
- {ents.map(e => (
- <tr key={e.name}>
- <td>{e.name}</td>
- <td className="wb-num">{formatAmt(e.opening)}</td>
- {hasAssets && <td className="wb-num">{formatAmt(e.assetsIntroduced)}</td>}
- <td className="wb-num">{formatAmt(e.contributions)}</td>
- <td className="wb-num">{formatAmt(-e.drawings)}</td>
- <td className="wb-num">{formatAmt(e.ni)}</td>
- <td className="wb-num">{formatAmt(e.closing)}</td>
- <td className="wb-num">{e.niPct.toFixed(4)}%</td>
+ {detail === "individual" && visibleRows.length === 0 && (
+ <tr><td colSpan={hasAssets ? 8 : 7} style={{ textAlign: "center", color: "var(--wb-text-3)" }}>No {labels.holders.toLowerCase()} match "{search}".</td></tr>
+ )}
+ {(detail === "individual" ? visibleRows : ents).map(row => {
+ const r = detail === "individual" ? row as CapitalRow : null;
+ const e = detail === "individual" ? null : row as PublicCapitalEntity;
+ const key = r ? r.participant.id : e!.name;
+ const name = r ? r.participant.name : e!.name;
+ const opening = r ? r.opening : e!.opening;
+ const assetsIntroduced = r ? r.assetsIntroduced : e!.assetsIntroduced;
+ const contributions = r ? r.contributions : e!.contributions;
+ const drawings = r ? r.drawings : e!.drawings;
+ const ni = r ? r.niAllocated : e!.ni;
+ const closing = r ? r.closing : e!.closing;
+ const niPct = r ? r.niPct : e!.niPct;
+ return (
+ <tr key={key}>
+ <td>{name}</td>
+ <td className="wb-num">{formatAmt(opening)}</td>
+ {hasAssets && <td className="wb-num">{formatAmt(assetsIntroduced)}</td>}
+ <td className="wb-num">
+ {r ? (
+ <input
+ type="number"
+ className="wb-cell-input"
+ value={contributions || ""}
+ onChange={ev => onUpdateOverride(r.participant.id, { contributions: Number(ev.target.value) || 0 })}
+ />
+ ) : formatAmt(contributions)}
+ </td>
+ <td className="wb-num">
+ {r ? (
+ <input
+ type="number"
+ className="wb-cell-input"
+ value={drawings || ""}
+ onChange={ev => onUpdateOverride(r.participant.id, { drawings: Number(ev.target.value) || 0 })}
+ />
+ ) : formatAmt(-drawings)}
+ </td>
+ <td className="wb-num">{formatAmt(ni)}</td>
+ <td className="wb-num">{formatAmt(closing)}</td>
+ <td className="wb-num">{niPct.toFixed(4)}%</td>
  </tr>
- ))}
+ );
+ })}
  <tr className="wb-total-row">
  <td>Total</td>
  <td className="wb-num">{formatAmt(data.totals.opening)}</td>
@@ -1002,6 +1082,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
 
 type CapLayout = "vertical" | "horizontal";
 type CapDetail = "individual" | "class" | "total";
+type CapSortKey = "name" | "opening" | "closing";
 type CapRowKey = "opening" | "assetsIntroduced" | "contributions" | "ni" | "drawings" | "adjustments";
 
 type CapEntity = PublicCapitalEntity;
@@ -1532,11 +1613,22 @@ export default function Workbook() {
  return next;
  });
 
- const pwWorksheet = useMemo(() => loadPWWorksheet(engId), [engId]);
+ const [pwWorksheet, setPwWorksheet] = useState<PWWorksheetState>(() => loadPWWorksheet(engId));
  const capitalStatement = useMemo(
  () => (isPartnershipOrTrust ? buildCapitalStatement(engId, engagement.entityType as EntityKind, participants, pwWorksheet, engagement.trustVariant, incomeStatement.netIncomePy) : null),
  [engId, isPartnershipOrTrust, engagement.entityType, engagement.trustVariant, participants, pwWorksheet, incomeStatement.netIncomePy]
  );
+ // Lets the Statement of Partners' Capital centre edit contributions/drawings/adjustments
+ // directly, writing back to the same PW worksheet store the real worksheet page uses — an edit
+ // here and an edit on the PW worksheet are the same number, not two separately-tracked copies.
+ const updateCapitalOverride = (participantId: string, patch: Partial<PartnerCapitalOverride>) => {
+ setPwWorksheet(prev => {
+ const current = getOverride(prev, participantId);
+ const next = { ...prev, overridesByParticipantId: { ...prev.overridesByParticipantId, [participantId]: { ...current, ...patch } } };
+ savePWWorksheet(engId, next);
+ return next;
+ });
+ };
  // Layout/Show now live in the centre panel (not the preview) and control what the preview
  // renders when expanded — the preview itself is left settings-free, matching the centre area.
  // Defaults to "vertical" (partners down, one row per partner) — confirmed against a real
@@ -1893,6 +1985,8 @@ export default function Workbook() {
  detail={capDetail}
  capitalVisibility={engagement.capitalVisibility}
  onGoToIncome={() => setActive("income")}
+ search={search}
+ onUpdateOverride={updateCapitalOverride}
  />
  )}
  {active === "cash-flows" && (
