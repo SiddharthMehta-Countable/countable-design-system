@@ -761,7 +761,7 @@ function CashFlowPreview({ cf, client, yearEnd }: { cf: CashFlowData; client: st
 }
 
 // ── Statement of Partners'/Unitholders' Capital (P10) ───────────────────────────────────────
-function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibility = "open", onGoToIncome, search = "", onUpdateOverride }: {
+function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibility = "open", onGoToIncome, search = "", onUpdateOverride, lpMapping = "perPartner", yearEnd }: {
  data: CapitalStatementData;
  labels: EntityLabels;
  layout: CapLayout;
@@ -770,12 +770,24 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  onGoToIncome: () => void;
  search?: string;
  onUpdateOverride: (participantId: string, patch: Partial<PartnerCapitalOverride>) => void;
+ lpMapping?: LpMapping;
+ yearEnd: string;
 }) {
  const hasAdj = Math.abs(data.totals.adjustments) > 0.005;
  const hasAssets = Math.abs(data.totals.assetsIntroduced) > 0.005;
- const ents = capitalEntities(data, detail);
+ const ents = capitalEntities(data, detail, lpMapping);
  const manyHolders = data.rows.length > 12;
  const visibilityRestricted = capitalVisibility !== "open";
+ const hasLimitedPartners = data.rows.some(r => r.participant.participantClass === "limited");
+ // Next period's first day — the journal entry allocating this year's net income to each
+ // partner's capital account doesn't post until then (the client call's single most important
+ // point: the statement presents balances as at Dec 31, but the GL doesn't reflect the
+ // allocation until Jan 1 of the following fiscal period).
+ const nextPeriodStart = (() => {
+ const y = Number((yearEnd.match(/\d{4}/) ?? [])[0]);
+ return y ? `Jan 1, ${y + 1}` : "the start of next period";
+ })();
+ const [showAllocationEntry, setShowAllocationEntry] = useState(false);
  // Search (the toolbar's own search box) and sort only apply to the one-row-per-partner table —
  // "class"/"total" are already rolled up, and "horizontal" transposes partners into columns
  // where neither concept reads naturally.
@@ -793,12 +805,13 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  const q = search.trim().toLowerCase();
  const filtered = q ? data.rows.filter(r => r.participant.name.toLowerCase().includes(q)) : data.rows;
  const dir = sortDir === "asc" ? 1 : -1;
- return [...filtered].sort((a, b) => {
+ const sorted = [...filtered].sort((a, b) => {
  if (sortKey === "name") return a.participant.name.localeCompare(b.participant.name) * dir;
  if (sortKey === "opening") return (a.opening - b.opening) * dir;
  return (a.closing - b.closing) * dir;
  });
- }, [data.rows, detail, search, sortKey, sortDir]);
+ return applyLpMapping(sorted, lpMapping);
+ }, [data.rows, detail, search, sortKey, sortDir, lpMapping]);
  return (
  <div className="flex flex-col gap-6" data-tour="wb-capital-centre">
  {(manyHolders && detail === "individual") || visibilityRestricted ? (
@@ -866,6 +879,51 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(data.totalsPy.closing)}</td>
  </tr>
  </GroupingTableShell>
+
+ {data.rows.length > 0 && (
+ <div className="wb-card" style={{ padding: 16 }} data-tour="wb-allocation-entry">
+ <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+ <p style={{ fontSize: 12, color: "var(--wb-text-2)", maxWidth: 560 }}>
+ The balances above present net income as allocated at December 31 — the journal entry that
+ actually posts this allocation to each {labels.holder.toLowerCase()}'s capital account in the
+ general ledger doesn't happen until <strong>{nextPeriodStart}</strong>, the start of next period.
+ </p>
+ <Button size="sm" variant="secondary" onClick={() => setShowAllocationEntry(v => !v)} style={{ flexShrink: 0 }}>
+ {showAllocationEntry ? "Hide" : "View"} allocation entry
+ </Button>
+ </div>
+ {showAllocationEntry && (
+ <table className="wb-data-table" style={{ marginTop: 12 }}>
+ <thead>
+ <tr>
+ <th>Account</th>
+ <th className="wb-num">Debit</th>
+ <th className="wb-num">Credit</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>Net income summary ({nextPeriodStart})</td>
+ <td className="wb-num">{formatAmt(data.totals.ni)}</td>
+ <td className="wb-num">{formatAmt(0)}</td>
+ </tr>
+ {applyLpMapping(data.rows, lpMapping).map(r => (
+ <tr key={r.participant.id}>
+ <td style={{ paddingLeft: 24 }}>{r.participant.name} — Capital</td>
+ <td className="wb-num">{formatAmt(0)}</td>
+ <td className="wb-num">{formatAmt(r.niAllocated)}</td>
+ </tr>
+ ))}
+ <tr className="wb-total-row">
+ <td>Total</td>
+ <td className="wb-num">{formatAmt(data.totals.ni)}</td>
+ <td className="wb-num">{formatAmt(data.totals.ni)}</td>
+ </tr>
+ </tbody>
+ </table>
+ )}
+ </div>
+ )}
 
  <div className="wb-card" style={{ padding: 16 }} data-tour="wb-allocation-by-holder">
  <h3 style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 12 }}>Allocation by {labels.holder.toLowerCase()} (from worksheet {labels.worksheetCode})</h3>
@@ -1000,11 +1058,12 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  ) : "Closing"}
  </th>
  <th className="wb-num">Net income (loss) %</th>
+ {detail === "individual" && hasLimitedPartners && <th className="wb-num">At-risk amount</th>}
  </tr>
  </thead>
  <tbody>
  {detail === "individual" && visibleRows.length === 0 && (
- <tr><td colSpan={hasAssets ? 8 : 7} style={{ textAlign: "center", color: "var(--wb-text-3)" }}>No {labels.holders.toLowerCase()} match "{search}".</td></tr>
+ <tr><td colSpan={hasAssets ? 9 : 8} style={{ textAlign: "center", color: "var(--wb-text-3)" }}>No {labels.holders.toLowerCase()} match "{search}".</td></tr>
  )}
  {(detail === "individual" ? visibleRows : ents).map(row => {
  const r = detail === "individual" ? row as CapitalRow : null;
@@ -1018,13 +1077,24 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  const ni = r ? r.niAllocated : e!.ni;
  const closing = r ? r.closing : e!.closing;
  const niPct = r ? r.niPct : e!.niPct;
+ const isCombinedLpRow = r?.participant.id === "combined-lp";
+ const isLimited = r?.participant.participantClass === "limited";
+ const editable = r && !isCombinedLpRow;
  return (
  <tr key={key}>
- <td>{name}</td>
+ <td>
+ {name}
+ {isLimited && !isCombinedLpRow && lpMapping === "perPartner" && (
+ <span className="wb-auto-je-badge" title="This partner's balance is split out of the combined LP account by an automatic reclassifying journal entry.">Auto JE</span>
+ )}
+ {isCombinedLpRow && (
+ <span className="wb-auto-je-badge" title="All limited partners share one TB/capital account — no per-partner split.">Combined</span>
+ )}
+ </td>
  <td className="wb-num">{formatAmt(opening)}</td>
  {hasAssets && <td className="wb-num">{formatAmt(assetsIntroduced)}</td>}
  <td className="wb-num">
- {r ? (
+ {editable ? (
  <input
  type="number"
  className="wb-cell-input"
@@ -1034,7 +1104,7 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  ) : formatAmt(contributions)}
  </td>
  <td className="wb-num">
- {r ? (
+ {editable ? (
  <input
  type="number"
  className="wb-cell-input"
@@ -1046,6 +1116,19 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(ni)}</td>
  <td className="wb-num">{formatAmt(closing)}</td>
  <td className="wb-num">{niPct.toFixed(4)}%</td>
+ {detail === "individual" && hasLimitedPartners && (
+ <td className="wb-num">
+ {r && isLimited ? (
+ <input
+ type="number"
+ className="wb-cell-input"
+ value={r.atRiskAmount || ""}
+ disabled={isCombinedLpRow}
+ onChange={ev => onUpdateOverride(r.participant.id, { atRiskOverride: Number(ev.target.value) || 0 })}
+ />
+ ) : <span style={{ color: "var(--wb-text-3)" }}>—</span>}
+ </td>
+ )}
  </tr>
  );
  })}
@@ -1058,6 +1141,9 @@ function CapitalStatementCentre({ data, labels, layout, detail, capitalVisibilit
  <td className="wb-num">{formatAmt(data.totals.ni)}</td>
  <td className="wb-num">{formatAmt(data.totals.closing)}</td>
  <td className="wb-num">{data.totals.niPct.toFixed(4)}%</td>
+ {detail === "individual" && hasLimitedPartners && (
+ <td className="wb-num">{formatAmt(data.rows.filter(r => r.participant.participantClass === "limited").reduce((s, r) => s + r.atRiskAmount, 0))}</td>
+ )}
  </tr>
  </tbody>
  </table>
@@ -1086,10 +1172,36 @@ type CapSortKey = "name" | "opening" | "closing";
 type CapRowKey = "opening" | "assetsIntroduced" | "contributions" | "ni" | "drawings" | "adjustments";
 
 type CapEntity = PublicCapitalEntity;
+type LpMapping = "perPartner" | "combined";
 
-function capitalEntities(data: CapitalStatementData, detail: CapDetail): CapEntity[] {
+// Whether limited partners each keep their own row, or collapse into one combined row — the
+// "combined LP mapping vs. per-partner with auto JE" question raised on the client call and
+// left undecided there, so both are available rather than picking one. General partners are
+// never combined — only a plain limited-partner count can be lumped onto one TB/capital account.
+function applyLpMapping(rows: CapitalRow[], lpMapping: LpMapping): CapitalRow[] {
+ if (lpMapping !== "combined") return rows;
+ const gp = rows.filter(r => r.participant.participantClass !== "limited");
+ const lp = rows.filter(r => r.participant.participantClass === "limited");
+ if (lp.length === 0) return rows;
+ const sum = (f: (r: CapitalRow) => number) => lp.reduce((s, r) => s + f(r), 0);
+ const combined: CapitalRow = {
+ participant: { ...lp[0].participant, id: "combined-lp", name: `Limited partners (combined, ${lp.length})` },
+ opening: sum(r => r.opening),
+ assetsIntroduced: sum(r => r.assetsIntroduced),
+ contributions: sum(r => r.contributions),
+ niAllocated: sum(r => r.niAllocated),
+ niPct: sum(r => r.niPct),
+ drawings: sum(r => r.drawings),
+ adjustments: sum(r => r.adjustments),
+ closing: sum(r => r.closing),
+ atRiskAmount: sum(r => r.atRiskAmount),
+ };
+ return [...gp, combined];
+}
+
+function capitalEntities(data: CapitalStatementData, detail: CapDetail, lpMapping: LpMapping = "perPartner"): CapEntity[] {
  if (detail === "individual") {
- return toPublicEntities(data.rows);
+ return toPublicEntities(applyLpMapping(data.rows, lpMapping));
  }
  if (detail === "class") {
  return data.classTotals.map(c => ({ name: c.label, opening: c.opening, assetsIntroduced: c.assetsIntroduced, contributions: c.contributions, ni: c.ni, niPct: c.niPct, drawings: c.drawings, adjustments: c.adjustments, closing: c.closing }));
@@ -1154,13 +1266,15 @@ function CapControlDropdown({ label, value, options, onChange }: { label: string
  );
 }
 
-function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail }: {
+function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail, orientation = "portrait", lpMapping = "perPartner" }: {
  data: CapitalStatementData; labels: EntityLabels; client: string; yearEnd: string;
  layout: CapLayout; detail: CapDetail;
+ orientation?: "portrait" | "compressed" | "landscape";
+ lpMapping?: LpMapping;
 }) {
  const hasAdj = Math.abs(data.totals.adjustments) > 0.005;
  const hasAssets = Math.abs(data.totals.assetsIntroduced) > 0.005;
- const ents = capitalEntities(data, detail);
+ const ents = capitalEntities(data, detail, lpMapping);
  // Real per-participant prior-year rows (detail === "individual" only — see
  // capitalEntitiesPy's own comment on why "class"/"total" fall back to a totals-only PY line).
  const entsPy = capitalEntitiesPy(data, detail);
@@ -1199,7 +1313,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  <div className="wb-preview-rule" />
  {layout === "horizontal" ? (
  <div style={{ overflowX: "auto" }}>
- <table className="wb-preview-table">
+ <table className={cn("wb-preview-table", orientation === "compressed" && "wb-preview-table-compressed")}>
  <thead>
  <tr>
  <th></th>
@@ -1272,7 +1386,7 @@ function CapitalStatementPreview({ data, labels, client, yearEnd, layout, detail
  </table>
  </div>
  ) : (
- <table className="wb-preview-table">
+ <table className={cn("wb-preview-table", orientation === "compressed" && "wb-preview-table-compressed")}>
  <thead>
  <tr>
  <th></th>
@@ -1643,6 +1757,17 @@ export default function Workbook() {
  const [capDetail, setCapDetail] = useState<CapDetail>(() =>
  engagement.capitalVisibility !== "open" ? "class" : "individual"
  );
+ // Page orientation for the statement preview/export — the other half of the same client-call
+ // trade-off as capLayout above: a file with enough partners that "partners down" in portrait
+ // gets tight either compresses the type to keep fitting on a portrait page, or switches the
+ // page itself to landscape for more width. Doesn't affect the editable centre table, only the
+ // printed-page preview.
+ const [capOrientation, setCapOrientation] = useState<"portrait" | "compressed" | "landscape">("portrait");
+ // Whether limited partners map to one combined TB/capital account or each gets their own
+ // sub-account with an automatic reclassifying journal entry — raised on the same client call
+ // and left undecided pending a deeper CaseWare comparison, so both options are shown here
+ // rather than picking one. Only matters when the engagement actually has limited partners.
+ const [lpMapping, setLpMapping] = useState<"perPartner" | "combined">("perPartner");
  // Minimised by default for every statement's preview (Balance Sheet, Income, Capital
  // Statement) — a thin trigger tab on the right slides it open on click, same control
  // regardless of which statement is active.
@@ -1860,6 +1985,27 @@ export default function Workbook() {
  ]}
  onChange={v => setCapDetail(v as CapDetail)}
  />
+ <CapControlDropdown
+ label="Page"
+ value={capOrientation}
+ options={[
+ { value: "portrait", label: "Portrait" },
+ { value: "compressed", label: "Portrait (compressed)" },
+ { value: "landscape", label: "Landscape" },
+ ]}
+ onChange={v => setCapOrientation(v as typeof capOrientation)}
+ />
+ {participants.some(p => p.participantClass === "limited") && (
+ <CapControlDropdown
+ label="LP mapping"
+ value={lpMapping}
+ options={[
+ { value: "perPartner", label: "Per-partner (auto JE)" },
+ { value: "combined", label: "Combined" },
+ ]}
+ onChange={v => setLpMapping(v as typeof lpMapping)}
+ />
+ )}
  </>
  )}
  </div>
@@ -1987,6 +2133,8 @@ export default function Workbook() {
  onGoToIncome={() => setActive("income")}
  search={search}
  onUpdateOverride={updateCapitalOverride}
+ lpMapping={lpMapping}
+ yearEnd={fullDate(engagement.yearEnd)}
  />
  )}
  {active === "cash-flows" && (
@@ -2015,7 +2163,11 @@ export default function Workbook() {
  existence. Because it floats above the main toolbar, its own toggle button there
  is covered once open, so the preview carries its own close button too. */}
  {showPreview && (active === "balance-sheet" || active === "income" || active === "capital-statement" || active === "cash-flows") && (
- <aside className={cn("wb-panel wb-preview-panel", previewCollapsed && "wb-preview-panel-collapsed")}>
+ <aside className={cn(
+ "wb-panel wb-preview-panel",
+ previewCollapsed && "wb-preview-panel-collapsed",
+ active === "capital-statement" && capOrientation === "landscape" && "wb-preview-panel-landscape"
+ )}>
  <div className="wb-preview-inner">
  <button
  type="button"
@@ -2033,7 +2185,7 @@ export default function Workbook() {
  <IncomeStatementPreview is={incomeStatement} client={engagement.client} yearEnd={fullDate(engagement.yearEnd)} isPartnershipOrTrust={isPartnershipOrTrust} />
  )}
  {active === "capital-statement" && capitalStatement && labels && (
- <CapitalStatementPreview data={capitalStatement} labels={labels} client={engagement.client} yearEnd={fullDate(engagement.yearEnd)} layout={capLayout} detail={capDetail} />
+ <CapitalStatementPreview data={capitalStatement} labels={labels} client={engagement.client} yearEnd={fullDate(engagement.yearEnd)} layout={capLayout} detail={capDetail} orientation={capOrientation} lpMapping={lpMapping} />
  )}
  {active === "cash-flows" && (
  <CashFlowPreview cf={cashFlow} client={engagement.client} yearEnd={fullDate(engagement.yearEnd)} />

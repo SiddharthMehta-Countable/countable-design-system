@@ -55,6 +55,12 @@ export interface PartnerCapitalOverride {
  // partnership's own nominal cash contributions). Optional for the same reason as above.
  assetsIntroduced?: number;
  assetsIntroducedPy?: number;
+ // A limited partner's at-risk amount — how much of their capital contribution is actually
+ // exposed to loss, which caps the losses they can deduct for tax purposes. Defaults to
+ // tracking their closing capital balance (see capitalStatement.ts's own atRiskAmount) unless
+ // overridden here, e.g. because a guarantee or indemnity changes what's genuinely at risk.
+ // Not meaningful for a general partner (unlimited liability), so always undefined for one.
+ atRiskOverride?: number;
 }
 
 export interface PWWorksheetState {

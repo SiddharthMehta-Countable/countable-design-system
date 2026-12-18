@@ -65,6 +65,9 @@ export interface CapitalRow {
  drawings: number;
  adjustments: number;
  closing: number;
+ // A limited partner's at-risk amount (tax-deductible-loss cap) — see buildCapitalStatement's
+ // own comment on how it's computed. Always equal to `closing` for a general partner.
+ atRiskAmount: number;
 }
 
 /** One participant's PRIOR year — a real roll-forward, not a collapsed totals line: opening
@@ -171,7 +174,11 @@ export function buildCapitalStatement(
  const niAllocated = niAllocations[idx] ?? 0;
  const assetsIntroduced = override.assetsIntroduced ?? 0;
  const closing = opening + assetsIntroduced + override.contributions + niAllocated + override.adjustments - override.drawings;
- return { participant: p, opening, assetsIntroduced, contributions: override.contributions, niAllocated, niPct: niPcts[idx] ?? 0, drawings: override.drawings, adjustments: override.adjustments, closing };
+ // At-risk amount — only meaningful for a limited partner (capped exposure), so a general
+ // partner's is always their full closing balance. Tracks the closing balance by default;
+ // atRiskOverride pins it to something else (e.g. a guarantee changes what's genuinely at risk).
+ const atRiskAmount = p.participantClass === "limited" ? (override.atRiskOverride ?? closing) : closing;
+ return { participant: p, opening, assetsIntroduced, contributions: override.contributions, niAllocated, niPct: niPcts[idx] ?? 0, drawings: override.drawings, adjustments: override.adjustments, closing, atRiskAmount };
  });
 
  const isGeneral = (p: Participant) => p.participantClass === "general";

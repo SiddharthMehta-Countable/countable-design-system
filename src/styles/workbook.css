@@ -212,6 +212,18 @@
   transform: translateX(calc(100% + var(--wb-pad) + 24px));
   pointer-events: none;
 }
+/* Statement of Partners' Capital "Page: Landscape" — a wider page card, same idea as flipping a
+   printed page from portrait to landscape to fit more partners across without shrinking type. */
+.workbook-shell .wb-preview-panel.wb-preview-panel-landscape {
+  width: min(920px, calc(100% - 2 * var(--wb-pad)));
+}
+/* "Page: Portrait (compressed)" — smaller type/padding on the capital statement's own preview
+   table only, so more partner rows fit on a portrait page before it needs landscape. */
+.workbook-shell .wb-preview-table.wb-preview-table-compressed th,
+.workbook-shell .wb-preview-table.wb-preview-table-compressed td {
+  padding: 1px 8px 1px 0;
+  font-size: 12px;
+}
 
 /* ---- LHS NAV ----
    Flat list items (no pill chrome), matching production's own nav rows measured directly:
@@ -433,6 +445,22 @@
   outline: none;
   border-color: var(--wb-primary);
   background: var(--wb-panel);
+}
+.workbook-shell .wb-cell-input:disabled { color: var(--wb-text-3); cursor: not-allowed; }
+
+/* Small pill marking a limited partner's row as either split out of a combined TB account by
+   an automatic journal entry, or (on the one combined row) as that shared account itself. */
+.workbook-shell .wb-auto-je-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--wb-panel-alt);
+  color: var(--wb-text-2);
+  border: 1px solid var(--wb-border);
+  vertical-align: middle;
 }
 .workbook-shell .wb-group-header td {
   background: var(--wb-panel-alt);
